@@ -1,0 +1,2937 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stanford CS329Z Lecture 1 — Interactive 3D Mind Map &amp; Agentic Systems Atlas">
+  <meta property="og:description" content="Explore Stanford CS329Z Lecture 1 in 3D: 23-node knowledge constellation, ReAct loop simulator, Workflows vs. Agents, 3 debugging layers, and compounding-error calculator.">
+  <meta property="og:url" content="https://cs329zlecture1.netlify.app/">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Stanford CS329Z Lecture 1 — Interactive 3D Mind Map &amp; Agentic Systems Atlas">
+  <meta name="twitter:description" content="Interactive 3D mind map, ReAct simulator, Workflows vs. Agents breakdown, and compounding step-error calculator for Stanford CS329Z Lecture 1.">
+  <title>Stanford CS329Z Lecture 1 — Interactive 3D Mind Map &amp; Agentic Systems Atlas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Nocturne: Prussian midnight surfaces */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Shared semantic tokens */
+      --positive: #52d19c;
+      --warning: #e07a5f;
+      --focus: #dfaa5b;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 86% 12%, rgba(223, 170, 91, 0.09), transparent 46%);
+      --sky-glow: radial-gradient(circle at 18% 82%, rgba(124, 196, 232, 0.06), transparent 48%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --sky-border: color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --brass-border: color-mix(in srgb, var(--primary) 40%, transparent);
+      --mint-tint: color-mix(in srgb, var(--data-3) 13%, transparent);
+      --mint-border: color-mix(in srgb, var(--data-3) 38%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 13%, transparent);
+      --coral-border: color-mix(in srgb, var(--data-4) 38%, transparent);
+      --label-scrim: rgba(10, 16, 29, 0.86);
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.5rem, 1.5rem + 3.6vw, 4.35rem);
+      --headline-size: clamp(1.75rem, 1.25rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1rem, 0.96rem + 0.22vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1260px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .title-hero {
+      font-size: var(--display-size);
+    }
+    .title-hero em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+    .section-title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--headline-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.12;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .subhead {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: var(--subhead-size);
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: 0;
+    }
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0;
+    }
+    .muted-copy {
+      color: var(--on-surface-variant);
+      max-width: 68ch;
+      margin: 0;
+    }
+    .body-copy {
+      color: var(--on-surface);
+      max-width: 65ch;
+      margin: 0;
+    }
+
+    /* Nocturne Panels & Wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sky-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: var(--brass-border);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--data-3);
+      border-color: var(--mint-border);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: var(--coral-border);
+    }
+
+    /* Buttons */
+    button {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      cursor: pointer;
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    .btn-primary:hover {
+      background: var(--on-primary-container);
+    }
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+    .btn-secondary {
+      background: transparent;
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container-high);
+    }
+    .btn-secondary[aria-pressed="true"],
+    .btn-filter[aria-pressed="true"] {
+      background: var(--brass-tint);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+    .btn-filter {
+      background: var(--surface-container-low);
+      color: var(--on-surface-variant);
+      border: var(--hairline);
+      text-transform: uppercase;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+    .btn-filter:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Hero header */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow), var(--sky-glow);
+      border-bottom: var(--hairline);
+      padding-bottom: var(--space-xl);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .hero-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .hero-lede {
+      font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.25rem);
+      color: var(--on-surface-variant);
+      max-width: 70ch;
+      margin: 0;
+    }
+
+    /* Metric strip */
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-tile {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-xs);
+      align-content: start;
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      font-size: clamp(1.75rem, 1.4rem + 1vw, 2.25rem);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.08;
+      color: var(--on-surface);
+    }
+    .kpi-note {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Section anchor nav */
+    .chapter-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .chapter-link {
+      text-decoration: none;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .chapter-link:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Section framing */
+    .section-block {
+      display: grid;
+      gap: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+    .section-header {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    /* 3D Mind Map Workspace */
+    .mindmap-workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .mindmap-stage-panel {
+      display: grid;
+      gap: var(--space-md);
+      padding: var(--space-md);
+    }
+    .mindmap-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .canvas-shell {
+      position: relative;
+      width: 100%;
+      min-height: 540px;
+      height: 540px;
+      background: var(--background);
+      background-image: var(--brass-glow), var(--sky-glow);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      overflow: hidden;
+      touch-action: none;
+    }
+    #mindmap-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+    }
+    #mindmap-canvas:active {
+      cursor: grabbing;
+    }
+    .node-label-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .node-pill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: auto;
+      transform: translate(-50%, -50%);
+      min-height: 32px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      background: var(--label-scrim);
+      border: var(--hairline);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 0.72rem;
+      letter-spacing: 0.03em;
+      white-space: nowrap;
+      transition: opacity var(--dur-micro) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .node-pill::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
+    .node-pill:hover {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--tertiary);
+    }
+    .node-pill.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      box-shadow: 0 0 0 2px var(--on-surface);
+      z-index: 4;
+    }
+    .node-pill.is-hub {
+      font-weight: 600;
+      border-color: var(--outline);
+    }
+    .node-pill.is-dimmed {
+      opacity: 0.22;
+    }
+    .canvas-hud-top {
+      position: absolute;
+      top: var(--space-sm);
+      left: var(--space-sm);
+      right: var(--space-sm);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      pointer-events: none;
+      z-index: 5;
+    }
+    .hud-chip {
+      pointer-events: auto;
+      background: var(--label-scrim);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .mindmap-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .control-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .walkthrough-counter {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      padding: 0 var(--space-xs);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Fallback 2D Constellation (only displayed if WebGL unavailable) */
+    .fallback-svg {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    /* Inspector panel */
+    .inspector-panel {
+      display: grid;
+      gap: var(--space-md);
+      align-content: start;
+      container-type: inline-size;
+    }
+    .inspector-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+    .inspector-list {
+      margin: 0;
+      padding-left: var(--space-lg);
+      display: grid;
+      gap: var(--space-sm);
+      color: var(--on-surface-variant);
+    }
+    .inspector-list li strong {
+      color: var(--on-surface);
+    }
+    .inspector-connections {
+      display: grid;
+      gap: var(--space-sm);
+      padding-top: var(--space-sm);
+      border-top: var(--hairline);
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .node-jump-chip {
+      background: var(--surface-container-low);
+      color: var(--tertiary);
+      border: var(--hairline);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+    .node-jump-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Responsive Adaptive Grids */
+    .card-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    /* Syllabus table */
+    .data-table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      background: var(--surface-container);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      padding: var(--space-md);
+      border-bottom: var(--hairline-strong);
+      background: var(--surface-container-low);
+    }
+    td {
+      padding: var(--space-md);
+      border-bottom: var(--hairline);
+      color: var(--on-surface-variant);
+      vertical-align: top;
+    }
+    td strong {
+      color: var(--on-surface);
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    .num-col {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Interactive History Timeline */
+    .timeline-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .timeline-rail {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .timeline-step-btn {
+      width: 100%;
+      justify-content: flex-start;
+      text-align: left;
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      color: var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 48px;
+      display: grid;
+      grid-template-columns: 96px minmax(0, 1fr);
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .timeline-step-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .timeline-step-btn[aria-pressed="true"] {
+      background: var(--surface-container-high);
+      box-shadow: inset 3px 0 0 var(--primary);
+      color: var(--on-surface);
+    }
+    .timeline-year {
+      font-family: var(--font-label);
+      color: var(--primary);
+      font-size: var(--label-size);
+    }
+    .timeline-label {
+      font-family: var(--font-body);
+      font-size: 0.95rem;
+      font-weight: 500;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+
+    /* Interactive Architecture Loop Simulator */
+    .arch-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .svg-schematic-wrap {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .arch-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .arch-node-box {
+      fill: var(--surface-container);
+      stroke: var(--outline);
+      stroke-width: 1.5;
+      transition: fill var(--dur-short) var(--ease-out),
+                  stroke var(--dur-short) var(--ease-out);
+    }
+    .arch-node-box.is-active {
+      fill: var(--primary-container);
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+    .arch-node-box.is-sky {
+      fill: var(--surface-container-high);
+      stroke: var(--tertiary);
+      stroke-width: 2.5;
+    }
+    .arch-node-title {
+      fill: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 600;
+      text-anchor: middle;
+    }
+    .arch-node-sub {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-body);
+      font-size: 10.5px;
+      text-anchor: middle;
+    }
+    .arch-arrow {
+      stroke: var(--secondary);
+      stroke-width: 1.6;
+      fill: none;
+    }
+    .arch-arrow.is-active {
+      stroke: var(--primary);
+      stroke-width: 2.5;
+    }
+    .trace-step {
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: var(--hairline);
+      background: var(--surface-container-low);
+      display: grid;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-short) var(--ease-out),
+                  box-shadow var(--dur-short) var(--ease-out);
+    }
+    .trace-step.is-current {
+      background: var(--surface-container-high);
+      box-shadow: inset 3px 0 0 var(--primary);
+    }
+    .trace-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+    }
+
+    /* Workflow vs Agent comparator */
+    .spectrum-bar {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .case-study-card {
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+    }
+    .flow-steps {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .flow-chip {
+      background: var(--background);
+      border: var(--hairline);
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+    }
+
+    /* Compounding Reliability Simulator */
+    .reliability-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .slider-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .slider-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: var(--label-tracking);
+      color: var(--on-surface-variant);
+    }
+    .slider-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 88px;
+      gap: var(--space-md);
+      align-items: end;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    input[type="number"] {
+      width: 100%;
+      min-height: 44px;
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.95rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Pillar cards */
+    .pillar-num {
+      font-family: var(--font-label);
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--primary);
+      line-height: 1;
+    }
+
+    /* Footer */
+    footer {
+      border-top: var(--hairline);
+      padding-top: var(--space-xl);
+      padding-bottom: var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.92rem;
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Scroll reveal */
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity var(--dur-long) var(--ease-out),
+                  transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-item.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Container queries */
+    @container (max-width: 360px) {
+      .inspector-meta {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+
+    /* Responsive breakpoints */
+    @media (max-width: 980px) {
+      .mindmap-workspace,
+      .timeline-layout,
+      .arch-layout,
+      .reliability-grid,
+      .spectrum-bar {
+        grid-template-columns: 1fr;
+      }
+      .canvas-shell {
+        min-height: 440px;
+        height: 440px;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .canvas-shell {
+        min-height: 380px;
+        height: 380px;
+      }
+      .timeline-step-btn {
+        grid-template-columns: 1fr;
+      }
+      .slider-pair {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- HEADER -->
+    <header class="hero-header">
+      <div class="hero-top-meta">
+        <p class="coord-label">STANFORD CS329Z · FALL 2026 · LECTURE 01 ATLAS</p>
+        <span class="badge badge-brass">Interactive 3D Constellation &amp; Explainer</span>
+      </div>
+      <div>
+        <h1 class="title title-hero">What Are AI <em>Agents</em>? Engineering Agentic Systems</h1>
+        <p class="deck-brass" style="margin-top: var(--space-sm);">Diyi Yang · Michael Ryan · John Yang — Modeling &amp; Systems Perspectives on Compound AI</p>
+      </div>
+      <p class="hero-lede">
+        The shift from monolithic language models to compound AI systems — combining LLMs, retrievers, memory, tools, and environments — marks a fundamental change in how AI software is engineered. Explore every framework, historical milestone, architectural loop, and open safety challenge from Lecture 1 inside the 3D knowledge network below.
+      </p>
+
+      <div class="kpi-strip">
+        <div class="kpi-tile">
+          <span class="coord-label">Agent Skeleton</span>
+          <span class="kpi-value">5 Modules</span>
+          <span class="kpi-note">LLM Core, Planning, Memory, Tools, Environment</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">Diagnostic Layers</span>
+          <span class="kpi-value">3 Layers</span>
+          <span class="kpi-note">System, Data, and Evaluations (+ Metric)</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">AlphaCode 2 Workflow</span>
+          <span class="kpi-value">87%</span>
+          <span class="kpi-note">Competitive rank via up to 1M filtered samples</span>
+        </div>
+        <div class="kpi-tile">
+          <span class="coord-label">Course Compute Support</span>
+          <span class="kpi-value">$450</span>
+          <span class="kpi-note">$200 Laude Institute + $250 Thinking Machine</span>
+        </div>
+      </div>
+
+      <nav class="chapter-nav" aria-label="Lecture sections">
+        <a class="chapter-link" href="#mindmap">0. 3D Mind Map</a>
+        <a class="chapter-link" href="#perspectives">I. Perspectives &amp; Course</a>
+        <a class="chapter-link" href="#history">II. Agent History</a>
+        <a class="chapter-link" href="#architecture">III. Core Architecture</a>
+        <a class="chapter-link" href="#workflows">IV. Workflows vs. Agents</a>
+        <a class="chapter-link" href="#reliability">V. Layers &amp; Challenges</a>
+      </nav>
+    </header>
+
+    <!-- SECTION 0: 3D INTERACTIVE MIND MAP -->
+    <section id="mindmap" class="section-block" aria-labelledby="mindmap-heading">
+      <div class="section-header">
+        <p class="coord-label">CHAPTER 00 · SPATIAL KNOWLEDGE CONSTELLATION</p>
+        <h2 id="mindmap-heading" class="section-title">Explore the Lecture 1 3D Mind Map</h2>
+        <p class="muted-copy">
+          Drag to orbit in three dimensions, scroll or use zoom buttons to inspect sub-branches, and click any node or projected coordinate label to read its full Lecture 1 breakdown. Use the Guided Walkthrough controls to step sequentially through all 12 core concepts.
+        </p>
+      </div>
+
+      <div class="mindmap-workspace">
+        <div class="panel mindmap-stage-panel">
+          <div class="mindmap-filters" role="group" aria-label="Filter mind map clusters">
+            <button type="button" class="btn-filter" data-cluster="all" aria-pressed="true" onclick="filterMindMap('all')">All Clusters</button>
+            <button type="button" class="btn-filter" data-cluster="course" aria-pressed="false" onclick="filterMindMap('course')">Course &amp; Perspectives</button>
+            <button type="button" class="btn-filter" data-cluster="history" aria-pressed="false" onclick="filterMindMap('history')">History</button>
+            <button type="button" class="btn-filter" data-cluster="architecture" aria-pressed="false" onclick="filterMindMap('architecture')">Agent Loop</button>
+            <button type="button" class="btn-filter" data-cluster="workflows" aria-pressed="false" onclick="filterMindMap('workflows')">Workflows vs. Agents</button>
+            <button type="button" class="btn-filter" data-cluster="multiagent" aria-pressed="false" onclick="filterMindMap('multiagent')">Multi-Agent</button>
+            <button type="button" class="btn-filter" data-cluster="challenges" aria-pressed="false" onclick="filterMindMap('challenges')">Layers &amp; Safety</button>
+          </div>
+
+          <div id="canvas-shell" class="canvas-shell">
+            <canvas id="mindmap-canvas" aria-label="Interactive 3D mind map of Stanford CS329Z Lecture 1"></canvas>
+            <svg id="fallback-svg" class="fallback-svg" viewBox="0 0 800 520" aria-hidden="true"></svg>
+            <div id="node-label-layer" class="node-label-layer"></div>
+            <div class="canvas-hud-top">
+              <span class="hud-chip" id="hud-mode-status">3D Orbit · Drag to rotate · Click node to inspect</span>
+              <span class="hud-chip" id="hud-node-count">23 Nodes · 6 Clusters</span>
+            </div>
+          </div>
+
+          <div class="mindmap-controls">
+            <div class="control-group">
+              <button type="button" class="btn-primary" onclick="stepWalkthrough(-1)" aria-label="Previous walkthrough topic">← Prev</button>
+              <span id="walkthrough-counter" class="walkthrough-counter">Stop 1 / 12</span>
+              <button type="button" class="btn-primary" onclick="stepWalkthrough(1)" aria-label="Next walkthrough topic">Next →</button>
+            </div>
+            <div class="control-group">
+              <button type="button" class="btn-secondary" id="btn-auto-orbit" aria-pressed="true" onclick="toggleAutoOrbit()">Auto-Orbit: On</button>
+              <button type="button" class="btn-secondary" onclick="zoomCamera(-1.8)" aria-label="Zoom in">Zoom +</button>
+              <button type="button" class="btn-secondary" onclick="zoomCamera(1.8)" aria-label="Zoom out">Zoom −</button>
+              <button type="button" class="btn-secondary" onclick="resetCamera()">Reset View</button>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel inspector-panel" aria-live="polite" aria-label="Selected mind map topic details">
+          <div class="inspector-meta">
+            <span id="insp-badge" class="badge badge-brass">Central Synthesis</span>
+            <span id="insp-coord" class="coord-label">NODE 01 · CORE</span>
+          </div>
+          <h3 id="insp-title" class="subhead">Agentic Systems &amp; Compound AI</h3>
+          <p id="insp-summary" class="body-copy">
+            Modern AI agents move beyond single-pass monolithic language models to compound AI systems where an LLM core reasons, remembers, invokes external tools, and acts iteratively inside an environment.
+          </p>
+          <ul id="insp-bullets" class="inspector-list"></ul>
+          <div class="observation-well">
+            <span class="coord-label" style="display: block; margin-bottom: var(--space-xs);">Grounded Lecture Reference</span>
+            <span id="insp-source" style="font-size: 0.85rem; color: var(--on-surface-variant);"></span>
+          </div>
+          <div class="inspector-connections">
+            <span class="coord-label">Connected Branches</span>
+            <div id="insp-links" class="chip-row"></div>
+          </div>
+          <div style="padding-top: var(--space-xs);">
+            <button type="button" class="btn-secondary" style="width: 100%;" onclick="jumpToSection()">Jump to Full Chapter Breakdown ↓</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION I: PERSPECTIVES & COURSE CONTEXT -->
+    <section id="perspectives" class="section-block reveal-item" aria-labelledby="perspectives-heading">
+      <div class="section-header">
+        <p class="coord-label">CHAPTER 01 · WHY CS329Z EXISTS</p>
+        <h2 id="perspectives-heading" class="section-title">Bridging Modeling Intuition and Systems Engineering</h2>
+        <p class="muted-copy">
+          Instructor Diyi Yang opens Lecture 1 by framing why engineering AI agents requires uniting two historically separate engineering cultures, backed by hands-on building and evaluation.
+        </p>
+      </div>
+
+      <div class="card-grid-3">
+        <article class="panel">
+          <span class="badge">Perspective 01</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Modeling Perspective</h3>
+          <p class="muted-copy" style="margin-top: var(--space-sm);">
+            Focuses on how the foundation model underneath learns and generates: <strong>pretraining, post-training, prompting, alignment, and evaluation</strong>. Answers how models reason step by step, distill capabilities, and generalize across tasks.
+          </p>
+        </article>
+        <article class="panel">
+          <span class="badge badge-brass">Perspective 02</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Systems Perspective</h3>
+          <p class="muted-copy" style="margin-top: var(--space-sm);">
+            Focuses on building reliable software infrastructure around models: <strong>tools, APIs, execution environments, sandboxes, and harnesses</strong>. Answers how to decompose problems, manage context, and keep multi-step execution dependable.
+          </p>
+        </article>
+        <article class="panel">
+          <span class="badge badge-mint">Course Goal</span>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Compound AI Systems</h3>
+          <p class="muted-copy" style="margin-top: var(--space-sm);">
+            Systems combining multiple interacting components — <strong>LLMs, retrievers, tools, and optimizers</strong> — spanning the full spectrum from simple LLM pipelines to compound systems to autonomous agents.
+          </p>
+        </article>
+      </div>
+
+      <div class="card-grid-2">
+        <div class="panel-low">
+          <p class="coord-label">Prerequisites, Compute &amp; Course Policy</p>
+          <ul class="inspector-list" style="margin-top: var(--space-md);">
+            <li><strong>Instructors &amp; Staff:</strong> Taught by Diyi Yang, Michael Ryan, and John Yang, with TAs Owen Queen, Anusheh Chaudry, Shreyas Sharma, and Houjun Liu.</li>
+            <li><strong>Recommended Prerequisites:</strong> CS 224N, CS 224V, CS 336, or equivalent. Students must already understand basic LLM concepts (train/dev/test splits, pretraining, fine-tuning, alignment, prompting) — those are not retaught.</li>
+            <li><strong>Compute Support:</strong> $200 compute support from Laude Institute plus $250 from Thinking Machine ($450 total per student).</li>
+            <li><strong>Classroom &amp; AI Policy:</strong> Familiarize with Stanford's honor code; <em>“You should use AI to learn.”</em> Laptop use is strongly discouraged during lecture. Each student receives 3 free late calendar days (peer review and final project papers cannot be turned in late).</li>
+          </ul>
+        </div>
+
+        <div class="data-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Curriculum Area</th>
+                <th>Core Topics Covered Across CS329Z</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Foundations &amp; Retrieval</strong></td>
+                <td>LLMs for builders; Retrieval-Augmented Generation (RAG) and its variants; Tool use and function calling; Model Context Protocol (MCP).</td>
+              </tr>
+              <tr>
+                <td><strong>Scaffolds &amp; Memory</strong></td>
+                <td>Agent design patterns (ReAct, Reflexion, CodeAct, ReWOO), context management (event logs, compaction, observation masking, context isolation), Pi harness case study, agent memory (CoALA, MemGPT, Generative Agents).</td>
+              </tr>
+              <tr>
+                <td><strong>Multi-Agent Systems</strong></td>
+                <td>Orchestrator, swarm, and hybrid topologies; handoffs, message boards, A2A protocol; task ledgers, shared memory, worktree isolation; multi-agent failure and collusion.</td>
+              </tr>
+              <tr>
+                <td><strong>Data, Eval &amp; Frontiers</strong></td>
+                <td>Optimization and harness; Data for agentic systems; Evaluation and benchmarks; Agent safety and guardrails; Coding agents; Proactive agents.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION II: HISTORICAL EVOLUTION -->
+    <section id="history" class="section-block reveal-item" aria-labelledby="history-heading">
+      <div class="section-header">
+        <p class="coord-label">CHAPTER 02 · GENEALOGY OF AUTONOMOUS SYSTEMS</p>
+        <h2 id="history-heading" class="section-title">From 1990s Software Agents to the LLM Reasoning Loop</h2>
+        <p class="muted-copy">
+          Agents did not begin with large language models. Lecture 1 traces a multi-decade arc from early multi-agent orchestration and classical AI textbooks through reinforcement learning to modern LLM tool loops. Select any era below to inspect its contribution.
+        </p>
+      </div>
+
+      <div class="timeline-layout">
+        <div class="timeline-rail" role="group" aria-label="Historical agent eras">
+          <button type="button" class="timeline-step-btn" data-era="0" aria-pressed="true" onclick="selectEra(0)">
+            <span class="timeline-year">Before 1990</span>
+            <span class="timeline-label">Early Multi-Agent Orchestration Roots</span>
+          </button>
+          <button type="button" class="timeline-step-btn" data-era="1" aria-pressed="false" onclick="selectEra(1)">
+            <span class="timeline-year">1994 – 1995</span>
+            <span class="timeline-label">Maes &amp; Russell/Norvig Definitions</span>
+          </button>
+          <button type="button" class="timeline-step-btn" data-era="2" aria-pressed="false" onclick="selectEra(2)">
+            <span class="timeline-year">1998 – 2015</span>
+            <span class="timeline-label">The Reinforcement Learning Era (Sutton/Barto, DQN)</span>
+          </button>
+          <button type="button" class="timeline-step-btn" data-era="3" aria-pressed="false" onclick="selectEra(3)">
+            <span class="timeline-year">2020 – 2022</span>
+            <span class="timeline-label">GPT-3 In-Context Learning &amp; MRKL</span>
+          </button>
+          <button type="button" class="timeline-step-btn" data-era="4" aria-pressed="false" onclick="selectEra(4)">
+            <span class="timeline-year">Oct 2022</span>
+            <span class="timeline-label">ReAct: Synergizing Reasoning &amp; Acting</span>
+          </button>
+          <button type="button" class="timeline-step-btn" data-era="5" aria-pressed="false" onclick="selectEra(5)">
+            <span class="timeline-year">2023 – 2024</span>
+            <span class="timeline-label">Toolformer, Weng Taxonomy &amp; CoALA</span>
+          </button>
+        </div>
+
+        <article class="panel" id="era-detail-card" aria-live="polite">
+          <div class="inspector-meta">
+            <span id="era-badge" class="badge badge-brass">Foundational Era</span>
+            <span id="era-year-tag" class="coord-label">BEFORE 1990</span>
+          </div>
+          <h3 id="era-title" class="subhead" style="margin-top: var(--space-sm);">Early Multi-Agent &amp; Software Orchestration Ideas</h3>
+          <p id="era-body" class="body-copy" style="margin-top: var(--space-sm);"></p>
+          <div class="observation-well" style="margin-top: var(--space-md);">
+            <span class="coord-label" style="display: block; margin-bottom: var(--space-xs);">Key Mechanism / Quote from Lecture 1</span>
+            <span id="era-quote" style="font-size: 0.9rem; color: var(--on-surface);"></span>
+          </div>
+          <p id="era-bridge" class="muted-copy" style="margin-top: var(--space-md);"></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION III: CORE AGENT ARCHITECTURE -->
+    <section id="architecture" class="section-block reveal-item" aria-labelledby="architecture-heading">
+      <div class="section-header">
+        <p class="coord-label">CHAPTER 03 · ANATOMY OF AN AGENT LOOP</p>
+        <h2 id="architecture-heading" class="section-title">Interactive ReAct &amp; Core Architecture Walkthrough</h2>
+        <p class="muted-copy">
+          Every agent — whether writing code, browsing the web, or operating a terminal — implements a version of the same skeleton: an LLM core that reasons and plans, memory carrying traces across steps, tools to invoke external APIs, and an environment to observe and act upon. Step through two Lecture 1 scenarios below.
+        </p>
+      </div>
+
+      <div class="arch-layout">
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div class="control-group" style="justify-content: space-between;">
+            <div class="control-group" role="group" aria-label="Select agent trace scenario">
+              <button type="button" class="btn-filter" data-scenario="pepper" aria-pressed="true" onclick="selectScenario('pepper')">Scenario A: Pepper Shaker (ReAct)</button>
+              <button type="button" class="btn-filter" data-scenario="campus" aria-pressed="false" onclick="selectScenario('campus')">Scenario B: Campus Location Query</button>
+            </div>
+            <div class="control-group">
+              <button type="button" class="btn-secondary" onclick="stepArch(-1)" aria-label="Previous architecture step">← Step</button>
+              <span id="arch-step-counter" class="walkthrough-counter">Step 1 / 5</span>
+              <button type="button" class="btn-primary" onclick="stepArch(1)" aria-label="Next architecture step">Step →</button>
+            </div>
+          </div>
+
+          <div class="svg-schematic-wrap">
+            <svg class="arch-svg" viewBox="0 0 680 390" role="img" aria-label="Agent architecture loop diagram showing Planning and Reasoning, Memory, LLM Core, Tools, Agent Actions, and Environment">
+              <defs>
+                <marker id="arrow-head" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="currentColor"></path>
+                </marker>
+              </defs>
+
+              <!-- Outer Agent Boundary -->
+              <rect x="24" y="18" width="632" height="236" rx="8" fill="none" stroke="var(--outline-variant)" stroke-dasharray="5 4"></rect>
+              <text x="40" y="38" fill="var(--tertiary)" font-family="var(--font-label)" font-size="11" letter-spacing="1.2">AGENT ARCHITECTURE LOOP</text>
+
+              <!-- Planning & Reasoning -->
+              <rect id="svg-box-planning" class="arch-node-box" x="62" y="56" width="248" height="62" rx="6"></rect>
+              <text x="186" y="81" class="arch-node-title">PLANNING &amp; REASONING</text>
+              <text x="186" y="100" class="arch-node-sub">Think[...] · internal state updates</text>
+
+              <!-- Memory -->
+              <rect id="svg-box-memory" class="arch-node-box" x="370" y="56" width="248" height="62" rx="6"></rect>
+              <text x="494" y="81" class="arch-node-title">MEMORY</text>
+              <text x="494" y="100" class="arch-node-sub">Traces so far · skills &amp; embeddings</text>
+
+              <!-- LLM Core -->
+              <rect id="svg-box-llm" class="arch-node-box" x="195" y="156" width="290" height="72" rx="6"></rect>
+              <text x="340" y="185" class="arch-node-title">LLM CORE</text>
+              <text x="340" y="205" class="arch-node-sub">Foundation model · step-by-step control</text>
+
+              <!-- Tools -->
+              <rect id="svg-box-tools" class="arch-node-box" x="42" y="284" width="268" height="82" rx="6"></rect>
+              <text x="176" y="310" class="arch-node-title">TOOLS &amp; APIs</text>
+              <text x="176" y="329" class="arch-node-sub">Retrieval · Calculator · Code · Search</text>
+              <text x="176" y="346" class="arch-node-sub">File Ops · Read/Write Memory · MCP</text>
+
+              <!-- Environment -->
+              <rect id="svg-box-env" class="arch-node-box" x="370" y="284" width="268" height="82" rx="6"></rect>
+              <text x="504" y="310" class="arch-node-title">ENVIRONMENT (WORLD)</text>
+              <text x="504" y="329" class="arch-node-sub">Desktop OS · Web Browser · Mobile</text>
+              <text x="504" y="346" class="arch-node-sub">Games · Databases · External States</text>
+
+              <!-- Connectors -->
+              <path id="svg-arr-plan" class="arch-arrow" d="M 240 156 L 200 118" style="color: var(--primary);"></path>
+              <path id="svg-arr-mem" class="arch-arrow" d="M 440 156 L 480 118" style="color: var(--tertiary);"></path>
+              <path id="svg-arr-act" class="arch-arrow" d="M 260 228 L 185 284" style="color: var(--primary);"></path>
+              <path id="svg-arr-tool-env" class="arch-arrow" d="M 310 325 L 370 325" style="color: var(--data-3);"></path>
+              <path id="svg-arr-obs" class="arch-arrow" d="M 504 284 L 445 228" style="color: var(--tertiary);"></path>
+
+              <!-- Flow labels -->
+              <text x="178" y="262" fill="var(--primary)" font-family="var(--font-label)" font-size="10.5">Act: tool call</text>
+              <text x="488" y="262" fill="var(--tertiary)" font-family="var(--font-label)" font-size="10.5">Obs: state</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div class="inspector-meta">
+            <span id="arch-scenario-badge" class="badge badge-mint">ReAct Trace</span>
+            <span id="arch-active-module" class="coord-label">ACTIVE: PLANNING &amp; REASONING</span>
+          </div>
+          <h3 id="arch-scenario-title" class="subhead">Task: Put a Pepper Shaker in a Jar</h3>
+          <div id="arch-trace-list" style="display: grid; gap: var(--space-sm);"></div>
+        </div>
+      </div>
+
+      <!-- Convergence & Component Deep-Dives -->
+      <div class="data-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Core Function</th>
+              <th>CS329Z Lecture 1 Skeleton</th>
+              <th>Lilian Weng (2023)</th>
+              <th>Cognitive Language Agents (Sumers &amp; Yao, 2024)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Deliberation</strong></td>
+              <td>Planning &amp; Reasoning (Think[...], internal state updates)</td>
+              <td>Planning (subgoal decomposition, reflection)</td>
+              <td>Reasoning / Decision-making loop</td>
+            </tr>
+            <tr>
+              <td><strong>State Continuity</strong></td>
+              <td>Memory (traces so far, multi-hour context, code skills + embeddings)</td>
+              <td>Memory (short-term context + long-term store)</td>
+              <td>Memory with retrieval (read) and learning (write)</td>
+            </tr>
+            <tr>
+              <td><strong>External Capability</strong></td>
+              <td>Tools (Retrieval, Calculator, Code, Search, File Ops, MCP)</td>
+              <td>Tool Use (calling external APIs for missing info)</td>
+              <td>Grounding &amp; external action execution</td>
+            </tr>
+            <tr>
+              <td><strong>Feedback Loop</strong></td>
+              <td>Agent Actions &amp; Environment (Desktop OS, Web, Mobile, Games, DBs)</td>
+              <td>Action execution in task space</td>
+              <td>Internal &amp; external actions updating agent &amp; world state</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card-grid-3">
+        <article class="panel">
+          <span class="coord-label">Reasoning &amp; Multi-Agent Planning</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Human vs. LLM vs. Agent</h3>
+          <p class="muted-copy" style="margin-top: var(--space-sm);">
+            For humans, reasoning is deduction, analogy, and planning. For LLMs, it is intermediate generations imitating certain human mental processes. For agents, it is <strong>internal actions that update the agent's own state</strong>. Systems like Microsoft's <strong>Magentic</strong> extend this via an orchestrator delegating subtasks to a file server, coder, and computer terminal.
+          </p>
+        </article>
+        <article class="panel">
+          <span class="coord-label">Memory Architecture</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Beyond Raw Execution Logs</h3>
+          <p class="muted-copy" style="margin-top: var(--space-sm);">
+            When an agent runs for over two hours, it needs structured memory rather than raw logs alone: <strong>Write: code-based skills</strong> (procedural memory) and <strong>Read: embedding retrieval</strong>. Follow-up course readings examine CoALA, MemGPT (treating LLMs like operating systems with context paging), and Generative Agents.
+          </p>
+        </article>
+        <article class="panel">
+          <span class="coord-label">Tool Use &amp; Compound AI</span>
+          <h3 class="subhead" style="margin-top: var(--space-xs);">Toolformer, RAG &amp; MCP</h3>
+          <p class="muted-copy" style="margin-top: var(--space-sm);">
+            Even strong math models fail on live questions like <em>“Where is CS329Z happening today on campus?”</em> or exact arithmetic without tools. <strong>Toolformer</strong> taught LMs which APIs to call, when to call them, what arguments to pass, and how to incorporate results across calculators, Q&amp;A, search, translation, and calendars — alongside RAG and MCP.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION IV: WORKFLOWS VS FLEXIBLE AGENTS -->
+    <section id="workflows" class="section-block reveal-item" aria-labelledby="workflows-heading">
+      <div class="section-header">
+        <p class="coord-label">CHAPTER 04 · CONTROL ARCHITECTURE &amp; SCAFFOLDS</p>
+        <h2 id="workflows-heading" class="section-title">Workflows vs. Agents: Who Decides the Steps?</h2>
+        <p class="muted-copy">
+          Both workflows and agents are compound AI systems (an LLM plus external components). The decisive architectural question at the system layer is simple: does deterministic code fix the sequence of steps, or does the LLM choose what comes next?
+        </p>
+      </div>
+
+      <div class="spectrum-bar">
+        <article class="panel case-study-card">
+          <div class="inspector-meta">
+            <span class="badge badge-brass">Workflow Pattern</span>
+            <span class="coord-label">CODE FIXES THE STEPS</span>
+          </div>
+          <h3 class="subhead">Deterministic Stage Choreography</h3>
+          <p class="muted-copy">
+            The language model works inside each pre-defined stage, but it never picks the next stage. Despite less autonomy, workflows can be extraordinarily strong when the pipeline structure is well understood.
+          </p>
+          <div class="observation-well">
+            <span class="coord-label" style="display: block; margin-bottom: var(--space-xs);">Case 1 · Agentless (GitHub Issue Fixing)</span>
+            <div class="flow-steps">
+              <span class="flow-chip">1. Find File</span>
+              <span>→</span>
+              <span class="flow-chip">2. Write Patch</span>
+              <span>→</span>
+              <span class="flow-chip">3. Run Tests</span>
+            </div>
+          </div>
+          <div class="observation-well">
+            <span class="coord-label" style="display: block; margin-bottom: var(--space-xs);">Case 2 · AlphaCode 2</span>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--on-surface-variant);">
+              Fine-tuned LLMs sample and score programs alongside a code execution module: generates up to <strong>1 million candidate solutions</strong> for a coding problem, then filters and ranks them — beating roughly <strong>87% of human competitors</strong> (a massive leap over AlphaCode 1).
+            </p>
+          </div>
+        </article>
+
+        <article class="panel case-study-card">
+          <div class="inspector-meta">
+            <span class="badge badge-mint">Autonomous Agent Pattern</span>
+            <span class="coord-label">LLM DECIDES THE STEPS</span>
+          </div>
+          <h3 class="subhead">Dynamic Self-Directed Loops</h3>
+          <p class="muted-copy">
+            The system delegates control flow to the model itself. The agent inspects intermediate observations and decides at runtime which action to invoke next, offering higher flexibility at the cost of greater model responsibility.
+          </p>
+          <div class="observation-well">
+            <span class="coord-label" style="display: block; margin-bottom: var(--space-xs);">Case Study · SWE-agent</span>
+            <div class="flow-steps">
+              <span class="flow-chip">Inspect Repo</span>
+              <span>⇄</span>
+              <span class="flow-chip">Open Any File</span>
+              <span>⇄</span>
+              <span class="flow-chip">Run Commands</span>
+              <span>→</span>
+              <span class="flow-chip">Decide When Done</span>
+            </div>
+          </div>
+          <div class="observation-well">
+            <span class="coord-label" style="display: block; margin-bottom: var(--space-xs);">Scaffolds &amp; Context Engineering (Schedule)</span>
+            <p style="margin: 0; font-size: 0.88rem; color: var(--on-surface-variant);">
+              Reasoning-acting loops (<strong>ReAct, Reflexion, CodeAct, ReWOO</strong>), context patterns (<strong>event logs, compaction, observation masking, context isolation</strong>), and the <strong>Pi harness</strong> study balance model freedom with reliability.
+            </p>
+          </div>
+        </article>
+      </div>
+
+      <div class="panel-low">
+        <div class="inspector-meta">
+          <span class="coord-label">Multi-Agent Orchestration &amp; Failure Modes (Course Overview)</span>
+          <span class="badge">Week 5 · Lecture 8</span>
+        </div>
+        <div class="card-grid-3" style="margin-top: var(--space-md);">
+          <div>
+            <h4 class="subhead" style="font-size: 1.15rem;">Topologies</h4>
+            <p class="muted-copy" style="margin-top: var(--space-xs);">
+              Choosing single vs. multi-agent setups across <strong>orchestrator, swarm, and hybrid</strong> topologies — exemplified in Lecture 1 by Microsoft Magentic coordinating specialized file-server, coder, and terminal agents.
+            </p>
+          </div>
+          <div>
+            <h4 class="subhead" style="font-size: 1.15rem;">Coordination Infrastructure</h4>
+            <p class="muted-copy" style="margin-top: var(--space-xs);">
+              Communication via <strong>handoffs, message boards, and the A2A protocol</strong>, backed by <strong>task ledgers, shared memory, and worktree isolation</strong> so concurrent agents do not corrupt shared state.
+            </p>
+          </div>
+          <div>
+            <h4 class="subhead" style="font-size: 1.15rem;">Why Multi-Agent Fails</h4>
+            <p class="muted-copy" style="margin-top: var(--space-xs);">
+              Lecture 1 flags emerging <strong>multi-agent risks and collusion</strong> alongside coordination overhead, drifting task ledgers, and cascading misunderstandings across agent boundaries.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION V: ENGINEERING LAYERS, CHALLENGES & RELIABILITY -->
+    <section id="reliability" class="section-block reveal-item" aria-labelledby="reliability-heading">
+      <div class="section-header">
+        <p class="coord-label">CHAPTER 05 · DEBUGGING, OPEN PROBLEMS &amp; RELIABILITY</p>
+        <h2 id="reliability-heading" class="section-title">Three Debugging Layers &amp; Five Core Challenges</h2>
+        <p class="muted-copy">
+          When an agent fails in practice, Lecture 1 teaches a disciplined diagnostic split across three layers, paired with five open engineering problems and three concrete pillars for measuring agent reliability.
+        </p>
+      </div>
+
+      <!-- Three Layers Interactive Debugger -->
+      <div class="panel" style="display: grid; gap: var(--space-md);">
+        <div class="inspector-meta">
+          <span class="coord-label">Interactive Diagnostic Framework · “Which Layer Broke?”</span>
+          <div class="control-group" role="group" aria-label="Select engineering layer">
+            <button type="button" class="btn-filter" data-layer="system" aria-pressed="true" onclick="selectLayer('system')">1. The System</button>
+            <button type="button" class="btn-filter" data-layer="data" aria-pressed="false" onclick="selectLayer('data')">2. The Data</button>
+            <button type="button" class="btn-filter" data-layer="evals" aria-pressed="false" onclick="selectLayer('evals')">3. The Evals</button>
+          </div>
+        </div>
+        <div id="layer-detail-box" class="observation-well" aria-live="polite">
+          <strong id="layer-name" style="color: var(--primary); font-size: 1rem;">Layer 01 · The System (Architecture Design)</strong>
+          <p id="layer-desc" style="margin: var(--space-sm) 0 0 0; color: var(--on-surface-variant); font-family: var(--font-body);">
+            Examines architecture design, scaffold logic, tool interfaces, memory mechanics, and who decides the steps (fixed workflow vs. flexible agent). If the agent lacks the right tool signature, overflows its context window, or loops without stopping criteria, the defect lives in the system layer.
+          </p>
+        </div>
+      </div>
+
+      <!-- Five Challenges + Compounding Error Simulator -->
+      <div class="reliability-grid">
+        <div class="data-table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Challenge</th>
+                <th>Core Bottleneck (Lecture 1)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Reliability</strong></td>
+                <td>Errors compound across sequential steps in an agent setup.</td>
+              </tr>
+              <tr>
+                <td><strong>Training</strong></td>
+                <td>Sparse reward signals, long horizons, and expensive environment rollouts.</td>
+              </tr>
+              <tr>
+                <td><strong>Long-horizon</strong></td>
+                <td>Context grows continuously and drifts away from the original objective.</td>
+              </tr>
+              <tr>
+                <td><strong>Safety</strong></td>
+                <td>Task success does not equal safe behavior; multi-agent collusion and misalignment.</td>
+              </tr>
+              <tr>
+                <td><strong>Evaluation</strong></td>
+                <td>Open question of what to evaluate and how to measure agent performance fairly.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="panel" style="display: grid; gap: var(--space-md);">
+          <div class="inspector-meta">
+            <span class="badge badge-coral">Illustrative Math · Challenge 01</span>
+            <span class="coord-label">COMPOUNDING STEP ERROR</span>
+          </div>
+          <h3 class="subhead">Why High Per-Step Accuracy Still Fails Long Horizons</h3>
+          <p class="muted-copy">
+            Adjust per-step success probability and horizon length to observe how independent step errors compound (<em>P(all steps succeed) = p<sup>N</sup></em>).
+          </p>
+          <div class="slider-field">
+            <div class="slider-label-row">
+              <label for="slider-step-acc">Per-Step Success Probability (%)</label>
+              <span id="readout-step-acc" style="color: var(--primary);">95%</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-step-acc" min="70" max="99" step="1" value="95" oninput="syncAccFromSlider(this.value)">
+              <input type="number" id="input-step-acc" min="70" max="99" step="1" value="95" aria-label="Per-step success percentage" oninput="syncAccFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-label-row">
+              <label for="slider-horizon">Horizon Length (Agent Steps)</label>
+              <span id="readout-horizon" style="color: var(--tertiary);">15 steps</span>
+            </div>
+            <div class="slider-pair">
+              <input type="range" id="slider-horizon" min="1" max="40" step="1" value="15" oninput="syncHorizonFromSlider(this.value)">
+              <input type="number" id="input-horizon" min="1" max="40" step="1" value="15" aria-label="Number of agent steps" oninput="syncHorizonFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="observation-well" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-md);">
+            <div>
+              <span class="coord-label" style="display: block;">End-to-End Trajectory Success</span>
+              <span id="compounded-result" class="kpi-value" style="color: var(--data-4);">46.3%</span>
+            </div>
+            <div>
+              <span class="coord-label" style="display: block;">Expected Failure Probability</span>
+              <span id="compounded-fail" style="font-size: 1.25rem; color: var(--on-surface-variant); font-variant-numeric: tabular-nums;">53.7%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Three Pillars of Reliability -->
+      <div class="card-grid-3">
+        <article class="panel">
+          <div class="inspector-meta">
+            <span class="pillar-num">01</span>
+            <span class="coord-label">PRINCETON HAL</span>
+          </div>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Consistency Across Runs</h3>
+          <p class="muted-copy" style="margin-top: var(--space-xs);">
+            Do agents produce the same outcome when given the exact same task twice? High variance across stochastic rollouts breaks production trust.
+          </p>
+        </article>
+        <article class="panel">
+          <div class="inspector-meta">
+            <span class="pillar-num">02</span>
+            <span class="coord-label">PRINCETON HAL</span>
+          </div>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Robustness to Perturbations</h3>
+          <p class="muted-copy" style="margin-top: var(--space-xs);">
+            How do agents respond to small, realistic shifts in prompts, tool outputs, API schemas, or environmental noise?
+          </p>
+        </article>
+        <article class="panel">
+          <div class="inspector-meta">
+            <span class="pillar-num">03</span>
+            <span class="coord-label">PRINCETON HAL</span>
+          </div>
+          <h3 class="subhead" style="margin-top: var(--space-sm);">Predictable Failure Modes</h3>
+          <p class="muted-copy" style="margin-top: var(--space-xs);">
+            When agents inevitably fail, do they fail in legible, recoverable ways — or collapse unpredictably and silently?
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <p class="coord-label">SOURCES &amp; ATTRIBUTION</p>
+      <p style="margin: 0;">
+        Synthesized from Stanford CS329Z: Engineering AI Agents (Fall 2026) — Lecture 1 (“Intro to Agentic Systems” with Diyi Yang, Michael Ryan, and John Yang), Lecture 1 slides and transcript (cs329z.stanford.edu; web.stanford.edu/class/cs329z/slides/lecture01.pdf), and course schedule modules on Agent Design Patterns &amp; Scaffolds (Lecture 6) and Multi-Agent Systems (Lecture 8). Referenced frameworks include Yao et al. (ReAct, ICLR 2023), Schick et al. (Toolformer, 2023), Lilian Weng (LLM Powered Autonomous Agents, 2023), Sumers et al. (Cognitive Architectures for Language Agents / CoALA, TMLR 2024), Packer et al. (MemGPT, 2023), Park et al. (Generative Agents, UIST 2023), Schluntz &amp; Zhang (Building Effective AI Agents, Anthropic 2024), LangChain (Context Engineering, 2025), and Princeton HAL (hal.cs.princeton.edu).
+      </p>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. DATA MODEL (Grounded in Stanford CS329Z Lecture 1 & Course Overview)
+    // =========================================================================
+    const CLUSTER_COLORS = {
+      core: '--primary',
+      course: '--tertiary',
+      history: '--primary',
+      architecture: '--data-3',
+      workflows: '--primary',
+      multiagent: '--tertiary',
+      challenges: '--data-4'
+    };
+
+    const MIND_NODES = [
+      {
+        id: 'center',
+        label: 'AI Agentic Systems',
+        cluster: 'core',
+        isHub: true,
+        badge: 'Central Synthesis',
+        coord: 'NODE 00 · ORIGIN',
+        sectionId: '#mindmap',
+        pos: [0, 0, 0],
+        summary: `The core thesis of Stanford CS329Z Lecture 1: engineering shifts from monolithic language models to compound AI systems where an LLM core reasons, remembers, uses tools, and acts inside an external environment.`,
+        bullets: [
+          `<strong>Compound AI Spectrum:</strong> Ranges from simple fixed LLM pipelines to structured workflows to autonomous agents.`,
+          `<strong>Dual Discipline:</strong> Demands both modeling expertise (pretraining, post-training, alignment) and systems engineering (APIs, tools, environments, harnesses).`,
+          `<strong>Guiding Question:</strong> Who decides the next step — deterministic code or the LLM itself?`
+        ],
+        source: `Lecture 1 Overview &amp; CS329Z Welcome Statement (Diyi Yang, Michael Ryan, John Yang)`
+      },
+      // Cluster 1: Course & Perspectives
+      {
+        id: 'course-hub',
+        label: '1. Modeling vs. Systems',
+        cluster: 'course',
+        isHub: true,
+        badge: 'Course Foundation',
+        coord: 'CLUSTER 01 · HUB',
+        sectionId: '#perspectives',
+        pos: [-4.6, 2.7, 1.4],
+        summary: `CS329Z bridges LLM modeling researchers and systems engineers, focusing on hands-on building and rigorous evaluation rather than re-teaching basic LLM training.`,
+        bullets: [
+          `<strong>Modeling People:</strong> Know pretraining, post-training, prompting, alignment, and model evaluation.`,
+          `<strong>Systems People:</strong> Know reliable software — tools, APIs, sandboxes, environments, and infrastructure.`,
+          `<strong>Course Format:</strong> Lectures on foundations paired with hands-on building and agent evaluation.`
+        ],
+        source: `Slide: Why CS329Z: Engineering AI Agents`
+      },
+      {
+        id: 'course-prereqs',
+        label: 'Prereqs & $450 Compute',
+        cluster: 'course',
+        isHub: false,
+        badge: 'Logistics',
+        coord: 'NODE 01A · POLICY',
+        sectionId: '#perspectives',
+        pos: [-7.0, 3.9, 2.4],
+        summary: `Students enter with foundational LLM knowledge and receive dedicated compute grants alongside clear collaboration and AI-learning policies.`,
+        bullets: [
+          `<strong>Prerequisites:</strong> CS 224N, CS 224V, CS 336, or equivalent (train/dev/test, fine-tuning, alignment assumed).`,
+          `<strong>Compute Grants:</strong> $200 from Laude Institute + $250 from Thinking Machine ($450 total).`,
+          `<strong>Class Policy:</strong> Use AI to learn; laptops strongly discouraged in lecture; 3 late days (none for peer review or final paper).`
+        ],
+        source: `Slides: Course Policy &amp; Prerequisites and Compute`
+      },
+      {
+        id: 'course-syllabus',
+        label: '12-Topic Curriculum',
+        cluster: 'course',
+        isHub: false,
+        badge: 'Syllabus',
+        coord: 'NODE 01B · ROADMAP',
+        sectionId: '#perspectives',
+        pos: [-6.6, 1.4, 3.1],
+        summary: `Weeks 1–5 cover LLMs for builders, RAG, tool use, scaffolds, memory, and multi-agent systems before moving into optimization, data, evals, safety, coding, and proactive agents.`,
+        bullets: [
+          `<strong>Weeks 1–5:</strong> LLMs for builders, RAG variants, Tool Use &amp; Function Calling, Design &amp; Scaffolds, Memory, Multi-Agent Systems.`,
+          `<strong>Applied Frontiers:</strong> Optimization &amp; harness, Data for agentic systems, Evaluation &amp; benchmarks, Safety &amp; guardrails, Coding &amp; Proactive agents.`
+        ],
+        source: `Slide: A Quick Glance of CS329Z: Foundational Basics`
+      },
+      // Cluster 2: Historical Evolution
+      {
+        id: 'history-hub',
+        label: '2. Historical Evolution',
+        cluster: 'history',
+        isHub: true,
+        badge: 'Chronology',
+        coord: 'CLUSTER 02 · HUB',
+        sectionId: '#history',
+        pos: [-4.2, -2.5, -2.2],
+        summary: `Agents have a decades-long history stretching from early orchestration and 1990s textbook definitions through Reinforcement Learning to the 2022–2023 LLM agent explosion.`,
+        bullets: [
+          `<strong>Pre-1990 Roots:</strong> Early multi-agent collaboration concepts.`,
+          `<strong>1994–1995 Definitions:</strong> Maes (autonomy, social ability, reactivity, proactivity) and Russell &amp; Norvig (sensors &amp; actuators).`,
+          `<strong>RL &amp; LLM Eras:</strong> Sutton &amp; Barto (1998), DQN (2015), GPT-3, MRKL, ReAct (2022), and Toolformer (2023).`
+        ],
+        source: `Slides: History of Agents &amp; Emergence of Agents`
+      },
+      {
+        id: 'history-classic',
+        label: 'Maes & Russell/Norvig',
+        cluster: 'history',
+        isHub: false,
+        badge: '1994 – 1995',
+        coord: 'NODE 02A · CLASSICAL',
+        sectionId: '#history',
+        pos: [-6.8, -3.5, -3.2],
+        summary: `1990s computer science formalized software agents around perception, action, autonomy, and social coordination long before language models.`,
+        bullets: [
+          `<strong>Pattie Maes (1994):</strong> Characterized autonomous agents by autonomy, social ability, reactivity, and proactivity.`,
+          `<strong>Russell &amp; Norvig (1995):</strong> Defined an agent as anything that perceives through sensors and acts through actuators.`
+        ],
+        source: `Slide: History of Agents (1994–1995)`
+      },
+      {
+        id: 'history-rl',
+        label: 'RL Era: Sutton & DQN',
+        cluster: 'history',
+        isHub: false,
+        badge: '1998 – 2015',
+        coord: 'NODE 02B · RL ERA',
+        sectionId: '#history',
+        pos: [-5.4, -4.3, -0.4],
+        summary: `Reinforcement Learning formalized the continuous agent-environment interaction loop and demonstrated pixel-to-action control in games.`,
+        bullets: [
+          `<strong>Sutton &amp; Barto (1998):</strong> Canonical agent-environment loop passing states, rewards, and actions.`,
+          `<strong>Mnih et al. (2015):</strong> Deep Q-Networks (DQN) mastering Atari directly from visual observations.`
+        ],
+        source: `Slides: History of Agents: the RL Era`
+      },
+      {
+        id: 'history-react',
+        label: 'GPT-3, MRKL & ReAct',
+        cluster: 'history',
+        isHub: false,
+        badge: '2020 – 2023',
+        coord: 'NODE 02C · LLM ERA',
+        sectionId: '#history',
+        pos: [-2.6, -4.1, -4.0],
+        summary: `Two prerequisites unlocked LLM agents: models capable of step-by-step reasoning and models capable of invoking tools in a loop.`,
+        bullets: [
+          `<strong>GPT-3 &amp; MRKL (2022):</strong> In-context learning paired with Modular Reasoning, Knowledge and Language.`,
+          `<strong>ReAct (Oct 2022):</strong> Replaced single-pass generation with an iterative Reason + Act loop.`,
+          `<strong>Emergence Timeline:</strong> Rapid wave across Oct 2022, Nov 30 2022, Mar 14 2023, Mar 28 2023, and Mar 30 2023.`
+        ],
+        source: `Slides: History of Agents: the LLM Era &amp; Emergence`
+      },
+      // Cluster 3: Core Agent Architecture
+      {
+        id: 'arch-hub',
+        label: '3. Core Agent Loop',
+        cluster: 'architecture',
+        isHub: true,
+        badge: 'Architecture',
+        coord: 'CLUSTER 03 · HUB',
+        sectionId: '#architecture',
+        pos: [0.4, 3.8, -1.6],
+        summary: `Different researchers (OpenAI/Lilian Weng 2023, CoALA 2024, CS329Z) use slightly different labels, yet all converge on one unified loop: an LLM core that reasons, remembers, uses tools, and acts in an environment.`,
+        bullets: [
+          `<strong>Think[...] → Planning &amp; Reasoning:</strong> Internal deliberation before choosing an action.`,
+          `<strong>Traces so far → Memory:</strong> Carrying context across steps and multi-hour horizons.`,
+          `<strong>Act: → Tools &amp; Obs: → Environment:</strong> Executing API calls and observing external world changes.`
+        ],
+        source: `Slides: Agents: Key Components &amp; Similar Definitions`
+      },
+      {
+        id: 'arch-planning',
+        label: 'Planning & Reasoning',
+        cluster: 'architecture',
+        isHub: false,
+        badge: 'Component',
+        coord: 'NODE 03A · THINK',
+        sectionId: '#architecture',
+        pos: [-0.8, 5.7, -3.2],
+        summary: `Reasoning in agents serves as internal actions that update the agent's own state, letting it decompose goals and decide next actions.`,
+        bullets: [
+          `<strong>Humans vs. LLMs vs. Agents:</strong> Human mental deduction vs. LLM intermediate tokens vs. agent internal state updates.`,
+          `<strong>Orchestrated Reasoning:</strong> Systems like Microsoft Magentic break complex tasks across file servers, coders, and terminals.`
+        ],
+        source: `Slide: Reasoning and Planning &amp; Transcript`
+      },
+      {
+        id: 'arch-memory',
+        label: 'Memory (Read / Write)',
+        cluster: 'architecture',
+        isHub: false,
+        badge: 'Component',
+        coord: 'NODE 03B · MEMORY',
+        sectionId: '#architecture',
+        pos: [2.2, 5.8, -2.8],
+        summary: `Long-running agents (>2 hours) cannot rely on raw step logs alone; creative memory designs write reusable skills and retrieve relevant context.`,
+        bullets: [
+          `<strong>Write &amp; Read:</strong> Write procedural code-based skills; Read via embedding retrieval.`,
+          `<strong>Key Literature:</strong> Sumers et al. (CoALA), Packer et al. (MemGPT — LLMs as OS), Park et al. (Generative Agents).`
+        ],
+        source: `Slide: Memory &amp; Schedule Readings`
+      },
+      {
+        id: 'arch-tools',
+        label: 'Tool Use, RAG & MCP',
+        cluster: 'architecture',
+        isHub: false,
+        badge: 'Component',
+        coord: 'NODE 03C · TOOLS',
+        sectionId: '#architecture',
+        pos: [3.1, 4.5, 0.2],
+        summary: `Tools allow agents to take factual, consistent actions — solving live queries (like today's CS329Z classroom) and exact math that static weights cannot.`,
+        bullets: [
+          `<strong>Tool Suite:</strong> Retrieval, Calculator, Code, Search, File Operations, Read/Write Memory, and MCP.`,
+          `<strong>Toolformer (2023):</strong> Trained LMs to decide which API to call, when, with what arguments, and how to integrate results.`
+        ],
+        source: `Slides: Toolformer &amp; Compound AI Systems`
+      },
+      {
+        id: 'arch-env',
+        label: 'External Environment',
+        cluster: 'architecture',
+        isHub: false,
+        badge: 'Component',
+        coord: 'NODE 03D · WORLD',
+        sectionId: '#architecture',
+        pos: [-1.4, 5.2, 0.6],
+        summary: `Agents observe external world states and emit actions (tool calls, interactions, user responses) that mutate that environment.`,
+        bullets: [
+          `<strong>Target Environments:</strong> Desktop OS, Web browsers, Mobile apps, Games, and Databases.`,
+          `<strong>Observation Loop:</strong> Every external action yields an observation fed back into memory and the LLM core.`
+        ],
+        source: `Slide: Agents: Key Components (Environment)`
+      },
+      // Cluster 4: Workflows vs Agents
+      {
+        id: 'workflow-hub',
+        label: '4. Workflows vs. Agents',
+        cluster: 'workflows',
+        isHub: true,
+        badge: 'Control Flow',
+        coord: 'CLUSTER 04 · HUB',
+        sectionId: '#workflows',
+        pos: [4.6, 1.4, 2.2],
+        summary: `At the system layer, the critical architectural distinction among compound AI systems is who decides the next step: deterministic code or the LLM.`,
+        bullets: [
+          `<strong>Workflow:</strong> Code fixes the steps; LLMs operate inside predetermined stages (e.g., Agentless, AlphaCode 2).`,
+          `<strong>Agent:</strong> The LLM chooses which tools to invoke, which files to open, and when to stop (e.g., SWE-agent).`
+        ],
+        source: `Slide: Workflows vs. Agents: Who Decides the Steps?`
+      },
+      {
+        id: 'wf-alphacode',
+        label: 'Agentless & AlphaCode 2',
+        cluster: 'workflows',
+        isHub: false,
+        badge: 'Fixed Workflow',
+        coord: 'NODE 04A · WORKFLOW',
+        sectionId: '#workflows',
+        pos: [7.0, 2.6, 3.2],
+        summary: `Structured workflows prove that fixed pipelines can achieve elite performance without open-ended agent autonomy.`,
+        bullets: [
+          `<strong>Agentless:</strong> Solves GitHub issues in fixed stages: find file → write patch → run tests.`,
+          `<strong>AlphaCode 2:</strong> Samples up to 1 million candidate programs, executes and filters them, reaching ~87% of human competitors.`
+        ],
+        source: `Slide: AlphaCode 2 &amp; Lecture 1 Transcript`
+      },
+      {
+        id: 'wf-sweagent',
+        label: 'SWE-agent & Scaffolds',
+        cluster: 'workflows',
+        isHub: false,
+        badge: 'Flexible Agent',
+        coord: 'NODE 04B · AGENT',
+        sectionId: '#workflows',
+        pos: [6.8, 0.2, 3.6],
+        summary: `Autonomous agents give the model control over exploration, paired with scaffolds and context-engineering patterns to keep long trajectories coherent.`,
+        bullets: [
+          `<strong>SWE-agent:</strong> Chooses files to inspect, commands to run, and termination timing.`,
+          `<strong>Patterns (Lecture 6):</strong> ReAct, Reflexion, CodeAct, ReWOO; context compaction, event logs, observation masking, context isolation, Pi harness.`
+        ],
+        source: `Lecture 1 Transcript &amp; Schedule Lecture 6`
+      },
+      // Cluster 5: Multi-Agent Systems
+      {
+        id: 'multi-hub',
+        label: '5. Multi-Agent Systems',
+        cluster: 'multiagent',
+        isHub: true,
+        badge: 'Orchestration',
+        coord: 'CLUSTER 05 · HUB',
+        sectionId: '#workflows',
+        pos: [4.2, -2.5, 1.8],
+        summary: `Complex tasks can be decomposed across specialized agents — orchestrated centrally or via swarms — though multi-agent setups introduce new coordination and safety hazards.`,
+        bullets: [
+          `<strong>Magentic Example:</strong> Orchestrator breaks tasks across a file server, coder, and computer terminal.`,
+          `<strong>Topologies (Lecture 8):</strong> Orchestrator, Swarm, and Hybrid architectures.`
+        ],
+        source: `Lecture 1 Transcript &amp; Schedule Lecture 8`
+      },
+      {
+        id: 'multi-infra',
+        label: 'Handoffs, A2A & Ledgers',
+        cluster: 'multiagent',
+        isHub: false,
+        badge: 'Infrastructure',
+        coord: 'NODE 05A · PROTOCOLS',
+        sectionId: '#workflows',
+        pos: [6.5, -3.7, 2.7],
+        summary: `Coordinating multiple agents requires explicit communication protocols and isolation mechanisms so agents do not overwrite each other's state.`,
+        bullets: [
+          `<strong>Communication:</strong> Agent handoffs, shared message boards, and the A2A protocol.`,
+          `<strong>Coordination:</strong> Task ledgers, shared memory stores, and git worktree isolation.`
+        ],
+        source: `Course Schedule: Week 5 Multi-Agent Systems`
+      },
+      {
+        id: 'multi-collusion',
+        label: 'Multi-Agent Failure & Collusion',
+        cluster: 'multiagent',
+        isHub: false,
+        badge: 'Risk',
+        coord: 'NODE 05B · HAZARD',
+        sectionId: '#workflows',
+        pos: [5.4, -4.4, 0.1],
+        summary: `Lecture 1 highlights why multi-agent systems fail in practice and flags emerging multi-agent risks including unintended collusion.`,
+        bullets: [
+          `<strong>Failure Modes:</strong> Why multi-agent systems fail when handoffs or ledgers desynchronize.`,
+          `<strong>Safety Horizon:</strong> Multi-agent collusion and emergent strategic behaviors.`
+        ],
+        source: `Lecture 1 Overview &amp; Week 5 Topic List`
+      },
+      // Cluster 6: Layers & Safety Challenges
+      {
+        id: 'chal-hub',
+        label: '6. Layers, Safety & Eval',
+        cluster: 'challenges',
+        isHub: true,
+        badge: 'Open Problems',
+        coord: 'CLUSTER 06 · HUB',
+        sectionId: '#reliability',
+        pos: [0.1, -3.5, 2.6],
+        summary: `Agent engineering breaks down into three debugging layers and confronts five fundamental open challenges from compounding errors to evaluation and safety.`,
+        bullets: [
+          `<strong>Three Layers:</strong> System (architecture), Data (examples/demos/context), and Evals (+ metric).`,
+          `<strong>Five Challenges:</strong> Reliability, Training, Long-horizon drift, Safety, and Evaluation.`
+        ],
+        source: `Slides: Agents: Three Layers &amp; Open Challenges Table`
+      },
+      {
+        id: 'chal-layers',
+        label: '3 Debugging Layers',
+        cluster: 'challenges',
+        isHub: false,
+        badge: 'Diagnostics',
+        coord: 'NODE 06A · DEBUG',
+        sectionId: '#reliability',
+        pos: [-1.8, -5.0, 3.8],
+        summary: `When an agent underperforms, the first diagnostic step is isolating whether the flaw lies in the System, the Data, or the Evaluation.`,
+        bullets: [
+          `<strong>The System:</strong> Architecture design, control flow, tool interfaces, and memory.`,
+          `<strong>The Data:</strong> Training examples, demonstrations, and runtime context.`,
+          `<strong>The Evals:</strong> Benchmark tasks and the scoring metric itself.`
+        ],
+        source: `Slide: Agents: Three Layers`
+      },
+      {
+        id: 'chal-five',
+        label: '5 Core Challenges',
+        cluster: 'challenges',
+        isHub: false,
+        badge: 'Bottlenecks',
+        coord: 'NODE 06B · CHALLENGES',
+        sectionId: '#reliability',
+        pos: [1.6, -5.2, 4.1],
+        summary: `Five structural bottlenecks separate prototype agent demos from dependable real-world engineering.`,
+        bullets: [
+          `<strong>Reliability &amp; Long-Horizon:</strong> Errors compound across steps while context grows and drifts.`,
+          `<strong>Training &amp; Evaluation:</strong> Sparse rewards, expensive rollouts, and unclear evaluation metrics.`,
+          `<strong>Safety:</strong> Achieving task success does not guarantee safe behavior.`
+        ],
+        source: `Slide: Core Challenges Table`
+      },
+      {
+        id: 'chal-hal',
+        label: '3 Reliability Pillars (HAL)',
+        cluster: 'challenges',
+        isHub: false,
+        badge: 'Evaluation',
+        coord: 'NODE 06C · PILLARS',
+        sectionId: '#reliability',
+        pos: [2.8, -4.3, 1.4],
+        summary: `Beyond single-run pass rates, Lecture 1 closes with three criteria for evaluating whether an agent is genuinely reliable (referencing Princeton HAL).`,
+        bullets: [
+          `<strong>01 Consistency across runs:</strong> Does it produce the same outcome given the same task twice?`,
+          `<strong>02 Robustness to perturbations:</strong> How does it handle small realistic shifts in prompts or tools?`,
+          `<strong>03 Predictable failure modes:</strong> Does it fail legibly and recoverably, or unpredictably?`
+        ],
+        source: `Slide: Reliability vs Evaluation (Princeton HAL)`
+      }
+    ];
+
+    const MIND_EDGES = [
+      ['center', 'course-hub'],
+      ['center', 'history-hub'],
+      ['center', 'arch-hub'],
+      ['center', 'workflow-hub'],
+      ['center', 'multi-hub'],
+      ['center', 'chal-hub'],
+      ['course-hub', 'course-prereqs'],
+      ['course-hub', 'course-syllabus'],
+      ['history-hub', 'history-classic'],
+      ['history-hub', 'history-rl'],
+      ['history-hub', 'history-react'],
+      ['arch-hub', 'arch-planning'],
+      ['arch-hub', 'arch-memory'],
+      ['arch-hub', 'arch-tools'],
+      ['arch-hub', 'arch-env'],
+      ['workflow-hub', 'wf-alphacode'],
+      ['workflow-hub', 'wf-sweagent'],
+      ['multi-hub', 'multi-infra'],
+      ['multi-hub', 'multi-collusion'],
+      ['chal-hub', 'chal-layers'],
+      ['chal-hub', 'chal-five'],
+      ['chal-hub', 'chal-hal'],
+      // Cross-cluster conceptual links
+      ['history-react', 'arch-hub'],
+      ['arch-planning', 'multi-hub'],
+      ['wf-sweagent', 'chal-layers'],
+      ['arch-tools', 'workflow-hub']
+    ];
+
+    const WALKTHROUGH_ORDER = [
+      'center',
+      'course-hub',
+      'course-prereqs',
+      'history-hub',
+      'history-react',
+      'arch-hub',
+      'arch-planning',
+      'arch-memory',
+      'arch-tools',
+      'workflow-hub',
+      'multi-hub',
+      'chal-hal'
+    ];
+
+    const HISTORICAL_ERAS = [
+      {
+        badge: 'Foundational Era',
+        year: 'BEFORE 1990',
+        title: 'Early Multi-Agent & Software Orchestration Ideas',
+        body: `Long before modern neural networks, AI researchers explored how distributed software entities could decompose problems and collaborate — laying the earliest conceptual foundations for what we now call multi-agent orchestration.`,
+        quote: `“People actually work together to get something done — and if you reflect on this, this is actually the earlier idea of multi-agent orchestration.”`,
+        bridge: `Why it matters today: Modern orchestrator-worker patterns and message-passing protocols inherit directly from these pre-1990 distributed AI models.`
+      },
+      {
+        badge: 'Software Agent Era',
+        year: '1994 – 1995',
+        title: 'Pattie Maes & Russell/Norvig Formalize “Agent”',
+        body: `Around the mid-1990s, software agents emerged as a distinct paradigm. Pattie Maes (1994) defined autonomous agents by four behavioral traits, while Russell and Norvig (1995) introduced the textbook definition still taught today.`,
+        quote: `Maes (1994): Autonomy, social ability, reactivity, and proactivity. Russell &amp; Norvig (1995): “Anything that perceives through sensors and acts through actuators.”`,
+        bridge: `Why it matters today: Every modern LLM agent still obeys the sensor/actuator abstraction — its sensors are text/tool observations and its actuators are API calls and responses.`
+      },
+      {
+        badge: 'Reinforcement Learning Era',
+        year: '1998 – 2015',
+        title: 'The Agent-Environment Loop & Deep Q-Networks',
+        body: `Sutton and Barto (1998) codified the mathematical agent-environment interaction loop driven by states, actions, and scalar rewards. By 2015, Mnih et al. proved with DQN on Atari that deep neural policies could act directly from raw observations.`,
+        quote: `Agent-environment loop (Sutton &amp; Barto, 1998) → DQN on Atari (Mnih et al., 2015).`,
+        bridge: `Why it matters today: RL established the continuous feedback loop — and explains why training modern LLM agents still struggles with sparse rewards and expensive environment rollouts.`
+      },
+      {
+        badge: 'LLM Transition',
+        year: '2020 – 2022',
+        title: 'GPT-3 In-Context Learning & MRKL Systems',
+        body: `Large language models introduced generalizable in-context learning (GPT-3), while architectures like MRKL (Modular Reasoning, Knowledge and Language, 2022) paired neural language models with specialized external modules.`,
+        quote: `Two prerequisites emerged: models that can reason step by step, and models that can invoke external tools.`,
+        bridge: `Why it matters today: Pairing an LLM core with modular external tools created the bridge from static text completion to compound AI systems.`
+      },
+      {
+        badge: 'Inflection Point',
+        year: 'OCTOBER 2022',
+        title: 'ReAct: Synergizing Reasoning and Acting',
+        body: `Proposed by Yao et al. in October 2022, ReAct replaced single-pass “think once then answer” prompting with an interleaved loop where reasoning traces guide tool actions and environment observations inform subsequent thoughts.`,
+        quote: `Think[...] → Planning &amp; Reasoning | traces so far → Memory | Act: → Tools | Obs: → Environment.`,
+        bridge: `Why it matters today: ReAct became the canonical blueprint for modern agent loops — kicking off the rapid wave of agent releases across late 2022 and March 2023.`
+      },
+      {
+        badge: 'Architectural Consensus',
+        year: '2023 – 2024',
+        title: 'Toolformer, Lilian Weng & CoALA Cognitive Architectures',
+        body: `Toolformer (2023) showed LMs could teach themselves which APIs to call, when to call them, what arguments to pass, and how to integrate results (calculator, Q&A, search, translation, calendar). Frameworks by Lilian Weng (2023) and Sumers &amp; Yao (CoALA, 2024) unified the vocabulary.`,
+        quote: `“Despite different vocabularies, they point to the same architecture: an LLM reasons, remembers, and uses tools and acts in a loop within its environment.”`,
+        bridge: `Why it matters today: This convergence defines the exact 5-component skeleton taught throughout Stanford CS329Z.`
+      }
+    ];
+
+    const ARCH_SCENARIOS = {
+      pepper: {
+        badge: 'ReAct Embodied Trace',
+        title: 'Task: Put a Pepper Shaker in a Jar',
+        steps: [
+          {
+            module: 'planning',
+            moduleLabel: 'PLANNING &amp; REASONING',
+            tag: 'Think[...]',
+            tagColor: '--primary',
+            text: `Agent inspects goal: “I need to find a pepper shaker, which is most likely inside one of the cabinets.” Generates an internal reasoning step updating its plan.`
+          },
+          {
+            module: 'tools',
+            moduleLabel: 'TOOLS &amp; AGENT ACTIONS',
+            tag: 'Act: go to cabinet 1',
+            tagColor: '--data-3',
+            text: `LLM Core emits an explicit action call to navigate to cabinet 1 and open it to inspect contents.`
+          },
+          {
+            module: 'env',
+            moduleLabel: 'EXTERNAL ENVIRONMENT',
+            tag: 'Obs: cabinet 1 contents',
+            tagColor: '--tertiary',
+            text: `Environment returns observation state: cabinet 1 contains the pepper shaker. Agent perceives the external world update.`
+          },
+          {
+            module: 'memory',
+            moduleLabel: 'MEMORY (TRACES SO FAR)',
+            tag: 'Traces so far',
+            tagColor: '--tertiary',
+            text: `Everything above the current step (initial goal, Think trace, Act, Obs) is retained in memory as context for the next step.`
+          },
+          {
+            module: 'llm',
+            moduleLabel: 'LLM CORE → FINAL ACTION',
+            tag: 'Act: take shaker &amp; place in jar',
+            tagColor: '--primary',
+            text: `Conditioned on memory traces, the LLM Core selects the concluding sequence of actions to pick up the pepper shaker and place it inside the jar.`
+          }
+        ]
+      },
+      campus: {
+        badge: 'Toolformer & Live Retrieval Trace',
+        title: 'Query: “Where is CS329Z happening today on campus?”',
+        steps: [
+          {
+            module: 'llm',
+            moduleLabel: 'LLM CORE (STATIC WEIGHTS LIMIT)',
+            tag: 'Base Model Check',
+            tagColor: '--data-4',
+            text: `Even models capable of solving hard math problems cannot answer today’s live classroom location from static pretraining weights alone.`
+          },
+          {
+            module: 'planning',
+            moduleLabel: 'PLANNING &amp; REASONING',
+            tag: 'Think[...]',
+            tagColor: '--primary',
+            text: `Agent determines external grounding is required: decides which API to call (Search / Calendar / Retrieval), when to call it, and what query arguments to pass.`
+          },
+          {
+            module: 'tools',
+            moduleLabel: 'TOOLS (RETRIEVAL / SEARCH / CALENDAR)',
+            tag: 'Act: search_schedule("CS329Z today")',
+            tagColor: '--data-3',
+            text: `Tool interface executes factual retrieval against live course schedule and campus room registry — enabling consistent, grounded actions.`
+          },
+          {
+            module: 'env',
+            moduleLabel: 'ENVIRONMENT (DATABASE / WEB)',
+            tag: 'Obs: room &amp; time payload',
+            tagColor: '--tertiary',
+            text: `External environment returns the structured schedule record for Stanford CS329Z back into the agent’s observation channel.`
+          },
+          {
+            module: 'memory',
+            moduleLabel: 'MEMORY &amp; RESPONSE SYNTHESIS',
+            tag: 'Incorporate Results',
+            tagColor: '--primary',
+            text: `Following Toolformer and RAG principles, the agent stores the observation in its trace memory and delivers an accurate, verifiable response to the user.`
+          }
+        ]
+      }
+    };
+
+    const LAYER_DETAILS = {
+      system: {
+        title: 'Layer 01 · The System (Architecture Design)',
+        desc: `Focuses on architecture design, control flow, tool definitions, memory read/write mechanisms, and scaffolds. Ask: Is the system a fixed workflow or an open agent? Are tool schemas ambiguous? Is context growing without compaction or masking? Fixes here include better harnesses, explicit state ledgers, or switching from open-ended loops to structured workflows.`
+      },
+      data: {
+        title: 'Layer 02 · The Data (Training Examples, Demonstrations &amp; Context)',
+        desc: `Focuses on the training trajectories, few-shot demonstrations, distilled reasoning traces, and runtime context fed to the model. Ask: Did the model ever see high-quality multi-step tool trajectories during post-training? Is retrieved RAG context noisy or stale? Fixes here include curating agentic trajectory data, distillation, and cleaner retrieval pipelines.`
+      },
+      evals: {
+        title: 'Layer 03 · The Evals (+ The Metric)',
+        desc: `Focuses on what tasks you test and how success is scored. Ask: Are we only measuring single-run final accuracy while ignoring consistency across runs, perturbation robustness, or safety violations? Remember Lecture 1’s warning: task success does not equal safe behavior, and legible failure modes matter as much as peak score.`
+      }
+    };
+
+    // =========================================================================
+    // 2. STATE
+    // =========================================================================
+    let selectedNodeId = 'center';
+    let activeClusterFilter = 'all';
+    let walkthroughIdx = 0;
+    let autoOrbit = true;
+    let currentScenario = 'pepper';
+    let currentArchStep = 0;
+
+    // Three.js scene state
+    let scene, camera, renderer;
+    let nodeMeshes = {};
+    let edgeLines = [];
+    let packetParticles = [];
+    let labelButtons = {};
+    let sphereRadius = 14.5;
+    let targetTheta = 0.55;
+    let targetPhi = 1.15;
+    let currentTheta = 0.55;
+    let currentPhi = 1.15;
+    let currentRadius = 14.5;
+    let targetLookAt = null;
+    let currentLookAt = null;
+    let isDragging = false;
+    let dragMoved = false;
+    let prevPointer = { x: 0, y: 0 };
+    let animFrameId = null;
+    let webglActive = false;
+
+    function getCssToken(name) {
+      return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+    }
+
+    // =========================================================================
+    // 3. THREE.JS 3D MIND MAP ENGINE
+    // =========================================================================
+    function initMindMap() {
+      const shell = document.getElementById('canvas-shell');
+      const canvas = document.getElementById('mindmap-canvas');
+      const labelLayer = document.getElementById('node-label-layer');
+      const fallbackSvg = document.getElementById('fallback-svg');
+
+      if (!shell || !canvas || !labelLayer) return;
+
+      // Create accessible DOM pill buttons for every node
+      labelLayer.innerHTML = '';
+      MIND_NODES.forEach(function (node) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'node-pill' + (node.isHub ? ' is-hub' : '');
+        btn.textContent = node.label;
+        btn.setAttribute('aria-label', `Inspect mind map node: ${node.label}`);
+        btn.onclick = function () {
+          selectNode(node.id, true);
+        };
+        labelLayer.appendChild(btn);
+        labelButtons[node.id] = btn;
+      });
+
+      if (typeof THREE === 'undefined') {
+        activateFallbackSvg(canvas, fallbackSvg);
+        return;
+      }
+
+      try {
+        renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        renderer.setSize(shell.clientWidth, shell.clientHeight, false);
+
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(46, shell.clientWidth / Math.max(shell.clientHeight, 1), 0.1, 100);
+        targetLookAt = new THREE.Vector3(0, 0, 0);
+        currentLookAt = new THREE.Vector3(0, 0, 0);
+
+        // Ambient & observatory lighting
+        const ambient = new THREE.AmbientLight(0xffffff, 0.85);
+        scene.add(ambient);
+        const keyLight = new THREE.PointLight(0xffffff, 1.4, 50);
+        keyLight.position.set(10, 12, 12);
+        scene.add(keyLight);
+        const rimLight = new THREE.PointLight(0xffffff, 0.8, 50);
+        rimLight.position.set(-12, -8, -10);
+        scene.add(rimLight);
+
+        // Subtle starfield background dust
+        const starGeo = new THREE.BufferGeometry();
+        const starPositions = [];
+        for (let i = 0; i < 240; i++) {
+          const r = 18 + Math.random() * 18;
+          const th = Math.random() * Math.PI * 2;
+          const ph = Math.acos(2 * Math.random() - 1);
+          starPositions.push(
+            r * Math.sin(ph) * Math.cos(th),
+            r * Math.cos(ph),
+            r * Math.sin(ph) * Math.sin(th)
+          );
+        }
+        starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPositions, 3));
+        const starMat = new THREE.PointsMaterial({
+          color: new THREE.Color(getCssToken('--outline') || '#384d73'),
+          size: 0.12,
+          transparent: true,
+          opacity: 0.65
+        });
+        scene.add(new THREE.Points(starGeo, starMat));
+
+        // Equatorial observatory reference ring
+        const ringGeo = new THREE.RingGeometry(6.8, 6.84, 96);
+        const ringMat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color(getCssToken('--outline-variant') || '#21304d'),
+          side: THREE.DoubleSide,
+          transparent: true,
+          opacity: 0.55
+        });
+        const ringMesh = new THREE.Mesh(ringGeo, ringMat);
+        ringMesh.rotation.x = Math.PI / 2;
+        scene.add(ringMesh);
+
+        // Build nodes
+        const nodeMap = {};
+        MIND_NODES.forEach(function (n) { nodeMap[n.id] = n; });
+
+        MIND_NODES.forEach(function (node) {
+          const colorStr = getCssToken(CLUSTER_COLORS[node.cluster] || '--primary') || '#dfaa5b';
+          const color = new THREE.Color(colorStr);
+          const radius = node.id === 'center' ? 0.62 : (node.isHub ? 0.42 : 0.25);
+
+          const geo = new THREE.SphereGeometry(radius, 28, 28);
+          const mat = new THREE.MeshStandardMaterial({
+            color: color,
+            emissive: color,
+            emissiveIntensity: node.isHub ? 0.35 : 0.22,
+            roughness: 0.35,
+            metalness: 0.25,
+            transparent: true,
+            opacity: 1
+          });
+          const mesh = new THREE.Mesh(geo, mat);
+          mesh.position.set(node.pos[0], node.pos[1], node.pos[2]);
+          mesh.userData = { id: node.id, baseScale: 1 };
+
+          // Outer halo ring on hubs
+          if (node.isHub) {
+            const haloGeo = new THREE.RingGeometry(radius * 1.38, radius * 1.54, 32);
+            const haloMat = new THREE.MeshBasicMaterial({
+              color: color,
+              side: THREE.DoubleSide,
+              transparent: true,
+              opacity: 0.42
+            });
+            const halo = new THREE.Mesh(haloGeo, haloMat);
+            mesh.add(halo);
+            mesh.userData.halo = halo;
+          }
+
+          scene.add(mesh);
+          nodeMeshes[node.id] = mesh;
+        });
+
+        // Build edges & animated traveling signal dots
+        const dotGeo = new THREE.SphereGeometry(0.065, 10, 10);
+        MIND_EDGES.forEach(function (pair, idx) {
+          const a = nodeMap[pair[0]];
+          const b = nodeMap[pair[1]];
+          if (!a || !b) return;
+
+          const startVec = new THREE.Vector3(a.pos[0], a.pos[1], a.pos[2]);
+          const endVec = new THREE.Vector3(b.pos[0], b.pos[1], b.pos[2]);
+          const lineGeo = new THREE.BufferGeometry().setFromPoints([startVec, endVec]);
+          const lineColor = getCssToken(CLUSTER_COLORS[b.cluster] || '--outline') || '#384d73';
+          const lineMat = new THREE.LineBasicMaterial({
+            color: new THREE.Color(lineColor),
+            transparent: true,
+            opacity: 0.45
+          });
+          const line = new THREE.Line(lineGeo, lineMat);
+          line.userData = { from: pair[0], to: pair[1] };
+          scene.add(line);
+          edgeLines.push(line);
+
+          // Signal packet every other edge for clean observatory motion
+          if (idx % 2 === 0) {
+            const dotMat = new THREE.MeshBasicMaterial({
+              color: new THREE.Color(lineColor),
+              transparent: true,
+              opacity: 0.85
+            });
+            const dot = new THREE.Mesh(dotGeo, dotMat);
+            scene.add(dot);
+            packetParticles.push({
+              mesh: dot,
+              start: startVec,
+              end: endVec,
+              t: (idx * 0.17) % 1,
+              speed: 0.14 + (idx % 3) * 0.04,
+              from: pair[0],
+              to: pair[1]
+            });
+          }
+        });
+
+        // Pointer & Raycasting interaction
+        const raycaster = new THREE.Raycaster();
+        const pointerNdc = new THREE.Vector2();
+
+        canvas.addEventListener('pointerdown', function (e) {
+          isDragging = true;
+          dragMoved = false;
+          prevPointer = { x: e.clientX, y: e.clientY };
+          if (canvas.setPointerCapture) {
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          }
+        });
+
+        canvas.addEventListener('pointermove', function (e) {
+          if (!isDragging) return;
+          const dx = e.clientX - prevPointer.x;
+          const dy = e.clientY - prevPointer.y;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+            dragMoved = true;
+            if (autoOrbit) {
+              autoOrbit = false;
+              updateAutoOrbitBtn();
+            }
+          }
+          targetTheta -= dx * 0.0075;
+          targetPhi = Math.max(0.28, Math.min(Math.PI - 0.28, targetPhi - dy * 0.0075));
+          prevPointer = { x: e.clientX, y: e.clientY };
+        });
+
+        canvas.addEventListener('pointerup', function (e) {
+          if (!dragMoved) {
+            const rect = canvas.getBoundingClientRect();
+            pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+            pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+            raycaster.setFromCamera(pointerNdc, camera);
+            const hits = raycaster.intersectObjects(Object.values(nodeMeshes), false);
+            if (hits.length > 0 && hits[0].object.userData && hits[0].object.userData.id) {
+              selectNode(hits[0].object.userData.id, true);
+            }
+          }
+          isDragging = false;
+        });
+
+        canvas.addEventListener('wheel', function (e) {
+          e.preventDefault();
+          zoomCamera(e.deltaY > 0 ? 1.1 : -1.1);
+        }, { passive: false });
+
+        // Resize handling
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(function () {
+            resizeRenderer();
+          });
+          ro.observe(shell);
+        } else {
+          window.addEventListener('resize', resizeRenderer);
+        }
+
+        webglActive = true;
+        startThreeLoop();
+      } catch (err) {
+        activateFallbackSvg(canvas, fallbackSvg);
+      }
+    }
+
+    function activateFallbackSvg(canvas, fallbackSvg) {
+      webglActive = false;
+      if (canvas) canvas.style.display = 'none';
+      if (!fallbackSvg) return;
+      fallbackSvg.style.display = 'block';
+      const nodeMap = {};
+      MIND_NODES.forEach(function (n) { nodeMap[n.id] = n; });
+      let linesHtml = '';
+      MIND_EDGES.forEach(function (pair) {
+        const a = nodeMap[pair[0]];
+        const b = nodeMap[pair[1]];
+        if (!a || !b) return;
+        const x1 = 400 + a.pos[0] * 48;
+        const y1 = 260 - a.pos[1] * 38;
+        const x2 = 400 + b.pos[0] * 48;
+        const y2 = 260 - b.pos[1] * 38;
+        linesHtml += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--outline)" stroke-width="1.2" opacity="0.55" />`;
+      });
+      fallbackSvg.innerHTML = linesHtml;
+      updateFallbackLabels();
+    }
+
+    function updateFallbackLabels() {
+      const shell = document.getElementById('canvas-shell');
+      if (!shell) return;
+      const w = shell.clientWidth || 800;
+      const h = shell.clientHeight || 520;
+      MIND_NODES.forEach(function (node) {
+        const btn = labelButtons[node.id];
+        if (!btn) return;
+        const x = ((400 + node.pos[0] * 48) / 800) * w;
+        const y = ((260 - node.pos[1] * 38) / 520) * h;
+        btn.style.left = `${x}px`;
+        btn.style.top = `${y}px`;
+        applyLabelState(btn, node);
+      });
+    }
+
+    function resizeRenderer() {
+      const shell = document.getElementById('canvas-shell');
+      if (!shell || !renderer || !camera) return;
+      const w = Math.max(shell.clientWidth, 280);
+      const h = Math.max(shell.clientHeight, 320);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h, false);
+    }
+
+    function startThreeLoop() {
+      if (animFrameId) cancelAnimationFrame(animFrameId);
+      let lastTime = performance.now();
+
+      function tick(now) {
+        const dt = Math.min((now - lastTime) / 1000, 0.05);
+        lastTime = now;
+
+        if (autoOrbit && !isDragging) {
+          targetTheta += dt * 0.14;
+        }
+
+        // Smooth camera interpolation
+        currentTheta += (targetTheta - currentTheta) * 0.08;
+        currentPhi += (targetPhi - currentPhi) * 0.08;
+        currentRadius += (sphereRadius - currentRadius) * 0.1;
+        currentLookAt.lerp(targetLookAt, 0.08);
+
+        camera.position.set(
+          currentLookAt.x + currentRadius * Math.sin(currentPhi) * Math.sin(currentTheta),
+          currentLookAt.y + currentRadius * Math.cos(currentPhi),
+          currentLookAt.z + currentRadius * Math.sin(currentPhi) * Math.cos(currentTheta)
+        );
+        camera.lookAt(currentLookAt);
+
+        // Animate node scales & halos
+        Object.keys(nodeMeshes).forEach(function (id) {
+          const mesh = nodeMeshes[id];
+          const isSelected = id === selectedNodeId;
+          const node = MIND_NODES.find(function (n) { return n.id === id; });
+          const visible = activeClusterFilter === 'all' || (node && (node.cluster === activeClusterFilter || node.id === 'center'));
+          const goalScale = isSelected ? 1.42 : (visible ? 1.0 : 0.65);
+          mesh.scale.lerp(new THREE.Vector3(goalScale, goalScale, goalScale), 0.12);
+          mesh.material.opacity = visible ? 1.0 : 0.22;
+          if (mesh.userData.halo) {
+            mesh.userData.halo.lookAt(camera.position);
+          }
+        });
+
+        // Animate edge opacity & signal particles
+        edgeLines.forEach(function (line) {
+          const connectsSelected = line.userData.from === selectedNodeId || line.userData.to === selectedNodeId;
+          const bNode = MIND_NODES.find(function (n) { return n.id === line.userData.to; });
+          const visible = activeClusterFilter === 'all' || (bNode && bNode.cluster === activeClusterFilter);
+          line.material.opacity = connectsSelected ? 0.92 : (visible ? 0.36 : 0.08);
+        });
+
+        packetParticles.forEach(function (p) {
+          p.t = (p.t + dt * p.speed) % 1;
+          p.mesh.position.lerpVectors(p.start, p.end, p.t);
+          const bNode = MIND_NODES.find(function (n) { return n.id === p.to; });
+          const visible = activeClusterFilter === 'all' || (bNode && bNode.cluster === activeClusterFilter);
+          p.mesh.visible = visible;
+        });
+
+        renderer.render(scene, camera);
+        projectLabelsTo2D();
+        animFrameId = requestAnimationFrame(tick);
+      }
+
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    function projectLabelsTo2D() {
+      const shell = document.getElementById('canvas-shell');
+      if (!shell || !camera) return;
+      const w = shell.clientWidth;
+      const h = shell.clientHeight;
+      const proj = new THREE.Vector3();
+
+      MIND_NODES.forEach(function (node) {
+        const btn = labelButtons[node.id];
+        const mesh = nodeMeshes[node.id];
+        if (!btn || !mesh) return;
+
+        proj.copy(mesh.position);
+        proj.y += node.isHub ? 0.58 : 0.42;
+        proj.project(camera);
+
+        if (proj.z > 1) {
+          btn.style.display = 'none';
+          return;
+        }
+        btn.style.display = 'inline-flex';
+        const x = (proj.x * 0.5 + 0.5) * w;
+        const y = (-proj.y * 0.5 + 0.5) * h;
+
+        // Clamp comfortably inside viewport
+        const clampedX = Math.max(54, Math.min(w - 54, x));
+        const clampedY = Math.max(46, Math.min(h - 22, y));
+        btn.style.left = `${clampedX}px`;
+        btn.style.top = `${clampedY}px`;
+        applyLabelState(btn, node, proj.z);
+      });
+    }
+
+    function applyLabelState(btn, node, ndcZ) {
+      const isSelected = node.id === selectedNodeId;
+      const visible = activeClusterFilter === 'all' || node.cluster === activeClusterFilter || node.id === 'center';
+      btn.classList.toggle('is-selected', isSelected);
+      btn.classList.toggle('is-dimmed', !visible && !isSelected);
+      if (typeof ndcZ === 'number' && visible && !isSelected) {
+        const depthFade = Math.max(0.55, Math.min(1, 1.4 - ndcZ * 0.45));
+        btn.style.opacity = String(depthFade);
+      } else if (visible || isSelected) {
+        btn.style.opacity = '1';
+      } else {
+        btn.style.opacity = '0.22';
+      }
+    }
+
+    // =========================================================================
+    // 4. MIND MAP INTERACTION HANDLERS (Hoisted Functions)
+    // =========================================================================
+    function selectNode(nodeId, focusCamera) {
+      const node = MIND_NODES.find(function (n) { return n.id === nodeId; });
+      if (!node) return;
+      selectedNodeId = nodeId;
+
+      const walkPos = WALKTHROUGH_ORDER.indexOf(nodeId);
+      if (walkPos !== -1) {
+        walkthroughIdx = walkPos;
+        updateWalkthroughCounter();
+      }
+
+      if (focusCamera && webglActive && targetLookAt) {
+        targetLookAt.set(node.pos[0] * 0.45, node.pos[1] * 0.45, node.pos[2] * 0.45);
+        if (nodeId === 'center') {
+          targetLookAt.set(0, 0, 0);
+        }
+      }
+
+      if (!webglActive) {
+        updateFallbackLabels();
+      }
+      renderInspector(node);
+    }
+
+    function renderInspector(node) {
+      const badgeEl = document.getElementById('insp-badge');
+      const coordEl = document.getElementById('insp-coord');
+      const titleEl = document.getElementById('insp-title');
+      const summaryEl = document.getElementById('insp-summary');
+      const bulletsEl = document.getElementById('insp-bullets');
+      const sourceEl = document.getElementById('insp-source');
+      const linksEl = document.getElementById('insp-links');
+
+      if (badgeEl) {
+        badgeEl.textContent = node.badge;
+        badgeEl.className = 'badge ' + (
+          node.cluster === 'architecture' ? 'badge-mint' :
+          node.cluster === 'challenges' ? 'badge-coral' :
+          (node.cluster === 'course' || node.cluster === 'multiagent') ? 'badge' : 'badge-brass'
+        );
+      }
+      if (coordEl) coordEl.textContent = node.coord;
+      if (titleEl) titleEl.textContent = node.label;
+      if (summaryEl) summaryEl.textContent = node.summary;
+      if (bulletsEl) {
+        bulletsEl.innerHTML = node.bullets.map(function (b) { return `<li>${b}</li>`; }).join('');
+      }
+      if (sourceEl) sourceEl.innerHTML = node.source;
+
+      if (linksEl) {
+        const connectedIds = [];
+        MIND_EDGES.forEach(function (pair) {
+          if (pair[0] === node.id && connectedIds.indexOf(pair[1]) === -1) connectedIds.push(pair[1]);
+          if (pair[1] === node.id && connectedIds.indexOf(pair[0]) === -1) connectedIds.push(pair[0]);
+        });
+        linksEl.innerHTML = connectedIds.map(function (cid) {
+          const target = MIND_NODES.find(function (n) { return n.id === cid; });
+          if (!target) return '';
+          return `<button type="button" class="node-jump-chip" onclick="selectNode('${target.id}', true)">${target.label}</button>`;
+        }).join('');
+      }
+    }
+
+    function filterMindMap(cluster) {
+      activeClusterFilter = cluster;
+      const btns = document.querySelectorAll('.mindmap-filters .btn-filter');
+      btns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.cluster === cluster ? 'true' : 'false');
+      });
+
+      const countEl = document.getElementById('hud-node-count');
+      if (cluster === 'all') {
+        if (countEl) countEl.textContent = `${MIND_NODES.length} Nodes · 6 Clusters`;
+        if (targetLookAt) targetLookAt.set(0, 0, 0);
+      } else {
+        const matching = MIND_NODES.filter(function (n) { return n.cluster === cluster; });
+        if (countEl) countEl.textContent = `${matching.length} Nodes in Cluster`;
+        const hub = matching.find(function (n) { return n.isHub; }) || matching[0];
+        if (hub) selectNode(hub.id, true);
+      }
+
+      if (!webglActive) updateFallbackLabels();
+    }
+
+    function stepWalkthrough(delta) {
+      walkthroughIdx = (walkthroughIdx + delta + WALKTHROUGH_ORDER.length) % WALKTHROUGH_ORDER.length;
+      const nodeId = WALKTHROUGH_ORDER[walkthroughIdx];
+      filterMindMap('all');
+      selectNode(nodeId, true);
+      updateWalkthroughCounter();
+    }
+
+    function updateWalkthroughCounter() {
+      const counter = document.getElementById('walkthrough-counter');
+      if (counter) {
+        counter.textContent = `Stop ${walkthroughIdx + 1} / ${WALKTHROUGH_ORDER.length}`;
+      }
+    }
+
+    function toggleAutoOrbit() {
+      autoOrbit = !autoOrbit;
+      updateAutoOrbitBtn();
+    }
+
+    function updateAutoOrbitBtn() {
+      const btn = document.getElementById('btn-auto-orbit');
+      if (!btn) return;
+      btn.setAttribute('aria-pressed', autoOrbit ? 'true' : 'false');
+      btn.textContent = autoOrbit ? 'Auto-Orbit: On' : 'Auto-Orbit: Off';
+    }
+
+    function zoomCamera(delta) {
+      sphereRadius = Math.max(7.5, Math.min(24.0, sphereRadius + delta));
+    }
+
+    function resetCamera() {
+      sphereRadius = 14.5;
+      targetTheta = 0.55;
+      targetPhi = 1.15;
+      if (targetLookAt) targetLookAt.set(0, 0, 0);
+      filterMindMap('all');
+      selectNode('center', true);
+    }
+
+    function jumpToSection() {
+      const node = MIND_NODES.find(function (n) { return n.id === selectedNodeId; });
+      if (!node || !node.sectionId) return;
+      const target = document.querySelector(node.sectionId);
+      if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // 5. HISTORICAL TIMELINE HANDLER
+    // =========================================================================
+    function selectEra(idx) {
+      const era = HISTORICAL_ERAS[idx];
+      if (!era) return;
+      const btns = document.querySelectorAll('.timeline-step-btn');
+      btns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', Number(btn.dataset.era) === idx ? 'true' : 'false');
+      });
+      const badge = document.getElementById('era-badge');
+      const year = document.getElementById('era-year-tag');
+      const title = document.getElementById('era-title');
+      const body = document.getElementById('era-body');
+      const quote = document.getElementById('era-quote');
+      const bridge = document.getElementById('era-bridge');
+      if (badge) badge.textContent = era.badge;
+      if (year) year.textContent = era.year;
+      if (title) title.textContent = era.title;
+      if (body) body.textContent = era.body;
+      if (quote) quote.innerHTML = era.quote;
+      if (bridge) bridge.textContent = era.bridge;
+    }
+
+    // =========================================================================
+    // 6. ARCHITECTURE TRACE SIMULATOR HANDLERS
+    // =========================================================================
+    function selectScenario(key) {
+      if (!ARCH_SCENARIOS[key]) return;
+      currentScenario = key;
+      currentArchStep = 0;
+      const btns = document.querySelectorAll('[data-scenario]');
+      btns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.scenario === key ? 'true' : 'false');
+      });
+      renderArchState();
+    }
+
+    function stepArch(delta) {
+      const sc = ARCH_SCENARIOS[currentScenario];
+      if (!sc) return;
+      currentArchStep = (currentArchStep + delta + sc.steps.length) % sc.steps.length;
+      renderArchState();
+    }
+
+    function setArchStep(idx) {
+      currentArchStep = idx;
+      renderArchState();
+    }
+
+    function renderArchState() {
+      const sc = ARCH_SCENARIOS[currentScenario];
+      if (!sc) return;
+      const step = sc.steps[currentArchStep];
+
+      const badge = document.getElementById('arch-scenario-badge');
+      const title = document.getElementById('arch-scenario-title');
+      const modLabel = document.getElementById('arch-active-module');
+      const counter = document.getElementById('arch-step-counter');
+      const list = document.getElementById('arch-trace-list');
+
+      if (badge) badge.textContent = sc.badge;
+      if (title) title.textContent = sc.title;
+      if (modLabel) modLabel.innerHTML = `ACTIVE: ${step.moduleLabel}`;
+      if (counter) counter.textContent = `Step ${currentArchStep + 1} / ${sc.steps.length}`;
+
+      if (list) {
+        list.innerHTML = sc.steps.map(function (s, idx) {
+          const isCurr = idx === currentArchStep;
+          return `
+            <div class="trace-step${isCurr ? ' is-current' : ''}" role="button" tabindex="0" onclick="setArchStep(${idx})" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();setArchStep(${idx});}">
+              <span class="trace-tag" style="color: var(${s.tagColor});">Step ${idx + 1} · ${s.tag}</span>
+              <span style="font-size: 0.92rem; color: ${isCurr ? 'var(--on-surface)' : 'var(--on-surface-variant)'};">${s.text}</span>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // Highlight SVG modules
+      ['planning', 'memory', 'llm', 'tools', 'env'].forEach(function (m) {
+        const box = document.getElementById(`svg-box-${m}`);
+        if (!box) return;
+        box.classList.remove('is-active', 'is-sky');
+        if (m === step.module) {
+          box.classList.add(m === 'memory' || m === 'env' ? 'is-sky' : 'is-active');
+        }
+      });
+
+      const arrowMap = {
+        planning: 'svg-arr-plan',
+        memory: 'svg-arr-mem',
+        tools: 'svg-arr-act',
+        env: 'svg-arr-obs',
+        llm: 'svg-arr-tool-env'
+      };
+      Object.values(arrowMap).forEach(function (id) {
+        const arr = document.getElementById(id);
+        if (arr) arr.classList.remove('is-active');
+      });
+      const activeArr = document.getElementById(arrowMap[step.module]);
+      if (activeArr) activeArr.classList.add('is-active');
+    }
+
+    // =========================================================================
+    // 7. THREE LAYERS & COMPOUNDING ERROR SIMULATOR
+    // =========================================================================
+    function selectLayer(layerKey) {
+      const info = LAYER_DETAILS[layerKey];
+      if (!info) return;
+      const btns = document.querySelectorAll('[data-layer]');
+      btns.forEach(function (btn) {
+        btn.setAttribute('aria-pressed', btn.dataset.layer === layerKey ? 'true' : 'false');
+      });
+      const nameEl = document.getElementById('layer-name');
+      const descEl = document.getElementById('layer-desc');
+      if (nameEl) nameEl.innerHTML = info.title;
+      if (descEl) descEl.textContent = info.desc;
+    }
+
+    function syncAccFromSlider(val) {
+      const num = document.getElementById('input-step-acc');
+      if (num) num.value = val;
+      updateCompoundingCalc();
+    }
+
+    function syncAccFromNumber(val) {
+      const clamped = Math.max(70, Math.min(99, Number(val) || 70));
+      const slider = document.getElementById('slider-step-acc');
+      if (slider) slider.value = clamped;
+      updateCompoundingCalc();
+    }
+
+    function syncHorizonFromSlider(val) {
+      const num = document.getElementById('input-horizon');
+      if (num) num.value = val;
+      updateCompoundingCalc();
+    }
+
+    function syncHorizonFromNumber(val) {
+      const clamped = Math.max(1, Math.min(40, Number(val) || 1));
+      const slider = document.getElementById('slider-horizon');
+      if (slider) slider.value = clamped;
+      updateCompoundingCalc();
+    }
+
+    function updateCompoundingCalc() {
+      const accInput = document.getElementById('slider-step-acc');
+      const horInput = document.getElementById('slider-horizon');
+      const accReadout = document.getElementById('readout-step-acc');
+      const horReadout = document.getElementById('readout-horizon');
+      const succEl = document.getElementById('compounded-result');
+      const failEl = document.getElementById('compounded-fail');
+
+      const acc = accInput ? Number(accInput.value) : 95;
+      const steps = horInput ? Number(horInput.value) : 15;
+      const p = Math.pow(acc / 100, steps) * 100;
+      const fail = 100 - p;
+
+      if (accReadout) accReadout.textContent = `${acc}%`;
+      if (horReadout) horReadout.textContent = `${steps} ${steps === 1 ? 'step' : 'steps'}`;
+      if (succEl) {
+        succEl.textContent = `${p.toFixed(1)}%`;
+        succEl.style.color = p >= 70 ? 'var(--data-3)' : (p >= 45 ? 'var(--primary)' : 'var(--data-4)');
+      }
+      if (failEl) failEl.textContent = `${fail.toFixed(1)}%`;
+    }
+
+    // =========================================================================
+    // 8. SCROLL REVEAL & BOOTSTRAP
+    // =========================================================================
+    function initScrollReveals() {
+      const items = document.querySelectorAll('.reveal-item');
+      if (typeof IntersectionObserver === 'undefined') {
+        items.forEach(function (el) { el.classList.add('is-visible'); });
+        return;
+      }
+      const obs = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            obs.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.1 });
+      items.forEach(function (el) { obs.observe(el); });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+      initMindMap();
+      selectNode('center', false);
+      selectEra(0);
+      renderArchState();
+      updateCompoundingCalc();
+      initScrollReveals();
+    });
+  </script>
+</body>
+</html>
